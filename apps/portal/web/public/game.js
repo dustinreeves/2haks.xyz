@@ -7,6 +7,8 @@ import {
   BUTTON, DynamicResolution, GamepadInput, LAYERS, makeBackroomsLevel, makePortalGun, makeTestSubject, PostFX,
   setupLighting, World,
 } from "./fireraze/index.js";
+import { AbilitySystem } from "./fireraze/abilities.js";
+import { rayBox } from "./fireraze/collide.js";
 
 const V3 = THREE.Vector3;
 const BLUE = 0x2f9bff;
@@ -312,7 +314,30 @@ const player = {
   prev: {}, // which side of each portal we were on last frame
 };
 
+// Remix Workbench abilities (see fireraze/abilities.js). Loaded from ./abilities.json.
+const abilities = new AbilitySystem({
+  player,
+  look: () => lookDir(),
+  physics: physicsSettings,
+  jumpSpeed: JUMP_SPEED,
+  raycast: (o, d, max) => {
+    let best = null;
+    for (const s of world.solidsNow(true)) {
+      const h = rayBox(o, d, s);
+      if (h && h.t > 0 && h.t <= max && (best === null || h.t < best)) best = h.t;
+    }
+    return best;
+  },
+  // Using any ability makes the run unofficial (like cheats), so the leaderboard stays fair.
+  onEvent: (e) => { if (e.type === "activate") markCheated("Ability used"); },
+});
+fetch("./abilities.json").then((r) => (r.ok ? r.json() : [])).then((l) => {
+  const res = abilities.addAll(l);
+  if (DEV) console.table(res);
+}).catch(() => {});
+
 function resetPlayer() {
+  abilities.reset();
   const s = world.data.start;
   player.center.set(s.pos[0], s.pos[1] - EYE_TO_CENTER, s.pos[2]);
   player.vel.set(0, 0, 0);
@@ -426,6 +451,7 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyR" && !e.repeat) { say(pick(LINES.restart)); resetChamber(); }
   if (e.code === "KeyH" && !e.repeat) say(world.data.hint || "No hints here. You've got this.");
   if (e.code === "KeyZ" && !e.repeat) startSlowmo();
+  if (!e.repeat) abilities.press(e.code);
 });
 window.addEventListener("keyup", (e) => {
   if (KEYMAP[e.code]) held.delete(KEYMAP[e.code]);
@@ -473,10 +499,11 @@ con.onToggle = (open) => {
   if (!open && state.mode === "playing" && !DEV) canvas.requestPointerLock();
 };
 
-function markCheated() {
+function markCheated(why = "Cheats are on") {
   if (flags.cheated || (state.mode !== "playing" && state.mode !== "loading")) return;
   flags.cheated = true;
-  con.print("Cheats are on: this run can't go on the leaderboard.", "err");
+  con.print(`${why}: this run can't go on the leaderboard.`, "err");
+  if (why !== "Cheats are on") say(`${why}: this run won't count for the leaderboard.`);
 }
 
 con.vars.get("sv_cheats").onChange = (v) => { if (v === 1) markCheated(); };
@@ -667,10 +694,11 @@ function updatePlayer(dt) {
   if (held.has("back")) _wish.sub(forward);
   if (held.has("right")) _wish.add(right);
   if (held.has("left")) _wish.sub(right);
-  if (_wish.lengthSq() > 0) _wish.normalize().multiplyScalar(WALK_SPEED);
+  const walkSpeed = WALK_SPEED * abilities.speedMul;
+  if (_wish.lengthSq() > 0) _wish.normalize().multiplyScalar(walkSpeed);
   else if (pad.move.lengthSq() > 0) {
     // Controller stick: push a little to walk slowly, all the way to walk at full speed.
-    _wish.copy(forward).multiplyScalar(-pad.move.y).addScaledVector(right, pad.move.x).multiplyScalar(WALK_SPEED);
+    _wish.copy(forward).multiplyScalar(-pad.move.y).addScaledVector(right, pad.move.x).multiplyScalar(walkSpeed);
   }
 
   // Full control on the ground; only a little steering in the air, so flings keep their speed.
@@ -680,19 +708,20 @@ function updatePlayer(dt) {
     const k = Math.min(1, dt * 14);
     player.vel.x += (_wish.x - vx) * k;
     player.vel.z += (_wish.z - vz) * k;
-    if (jumpHeld()) player.vel.y = JUMP_SPEED;
+    if (jumpHeld()) player.vel.y = JUMP_SPEED * abilities.jumpMul;
   } else if (_wish.lengthSq() > 0) {
     const k = Math.min(1, dt * 2);
     const before = Math.hypot(vx, vz);
     player.vel.x += (_wish.x - vx) * k;
     player.vel.z += (_wish.z - vz) * k;
-    const limit = Math.max(before, WALK_SPEED); // steering never adds speed
+    const limit = Math.max(before, walkSpeed); // steering never adds speed
     const now = Math.hypot(player.vel.x, player.vel.z);
     if (now > limit) {
       player.vel.x *= limit / now;
       player.vel.z *= limit / now;
     }
   }
+  abilities.update(dt, jumpHeld());
   applyGravity(player.vel, dt);
 
   player.onGround = moveBody(player.center, PLAYER_HALF, player.vel, dt, world.solidsNow(true), portals.holes(player.center));
@@ -706,10 +735,10 @@ function updatePlayer(dt) {
 
   // Hazards and the exit.
   const c = player.center;
-  if (!flags.god && world.goo.some((g) => insideBox(c, g))) return die(LINES.goo);
+  if (!flags.god && !abilities.invulnerable && world.goo.some((g) => insideBox(c, g))) return die(LINES.goo);
   if (outOfBounds(c)) return enterBackrooms(); // clipped out into the void
   if (c.y < world.data.room.min[1] - 20) return die(LINES.fall);
-  if (world.fizzlers.some((f) => overlaps(c, PLAYER_HALF, f))) {
+  if (!abilities.invulnerable && world.fizzlers.some((f) => overlaps(c, PLAYER_HALF, f))) {
     if (portals.clearUnfixed()) sayOnce(LINES.fizzle);
     if (player.held) {
       world.respawnCube(player.held);
@@ -1124,7 +1153,7 @@ function frame(realDt, t) {
   updateDevInfo();
   // You move at real speed; everything else uses worldDt.
   const scale = state.mode === "playing" ? updateSlowmo(dt) : 1;
-  const worldDt = dt * scale;
+  const worldDt = dt * scale * abilities.timeScale;
   worldTime += worldDt;
   if (world.data) {
     if (active()) {
@@ -1198,7 +1227,7 @@ if (DEV) {
     }
     return { center: player.center.clone(), vel: player.vel.clone(), mode: state.mode };
   };
-  window.fireraze = { ENGINE, THREE, world, portals, player, state, shoot, toggleHold, resetChamber, held, step, slowmo, startSlowmo, con, gun, pad, me, GUN_POS, GUN_TILT, monster };
+  window.fireraze = { abilities, ENGINE, THREE, world, portals, player, state, shoot, toggleHold, resetChamber, held, step, slowmo, startSlowmo, con, gun, pad, me, GUN_POS, GUN_TILT, monster };
   console.info(`${ENGINE.name} ${ENGINE.version} developer mode`);
 }
 

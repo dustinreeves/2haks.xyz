@@ -1,0 +1,114 @@
+[
+ {
+  "name": "ninja_dash",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A dash ability",
+  "effect": "dash",
+  "key": "Q",
+  "params": {
+   "power": 120,
+   "cooldown": 1.5
+  }
+ },
+ {
+  "name": "sprinter",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A speed_boost ability",
+  "effect": "speed_boost",
+  "key": "F",
+  "params": {
+   "speed": 48,
+   "duration": 6,
+   "cooldown": 12
+  }
+ },
+ {
+  "name": "ghost",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A invisible ability",
+  "effect": "invisible",
+  "key": "G",
+  "params": {
+   "duration": 8,
+   "cooldown": 20
+  }
+ },
+ {
+  "name": "force_field",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A shield ability",
+  "effect": "shield",
+  "key": "R",
+  "params": {
+   "duration": 6,
+   "cooldown": 25
+  }
+ },
+ {
+  "name": "blink",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A teleport ability",
+  "effect": "teleport",
+  "key": "V",
+  "params": {
+   "distance": 40,
+   "cooldown": 4
+  }
+ },
+ {
+  "name": "rocket_hop",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A super_jump ability",
+  "effect": "super_jump",
+  "key": "X",
+  "params": {
+   "power": 14,
+   "cooldown": 4
+  }
+ },
+ {
+  "name": "paraglider",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A glide ability",
+  "effect": "glide",
+  "key": "C",
+  "params": {
+   "fall_speed": 2,
+   "duration": 8,
+   "cooldown": 8
+  }
+ },
+ {
+  "name": "bullet_time",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A slow_mo ability",
+  "effect": "slow_mo",
+  "key": "B",
+  "params": {
+   "scale": 0.3,
+   "duration": 4,
+   "cooldown": 20
+  }
+ },
+ {
+  "name": "air_hop",
+  "version": 1,
+  "author": "starter-pack",
+  "description": "A double_jump ability",
+  "effect": "double_jump",
+  "key": "J",
+  "params": {
+   "jumps": 1,
+   "duration": 15,
+   "cooldown": 20
+  }
+ }
+]

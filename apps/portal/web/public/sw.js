@@ -6,7 +6,7 @@
 //   runs / times   internet only (the leaderboard needs the server)
 //
 // Bump VERSION when the list of files below changes.
-const VERSION = "portal-lab-v5";
+const VERSION = "portal-lab-v6";
 
 const FILES = [
   "/",
@@ -17,7 +17,9 @@ const FILES = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/abilities.json",
   "/fireraze/index.js",
+  "/fireraze/abilities.js",
   "/fireraze/character.js",
   "/fireraze/collide.js",
   "/fireraze/console.js",
