@@ -140,6 +140,22 @@ footer {
   font-size: 15px;
 }
 
+.qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+}
+.qr img {
+  display: block;
+  background: #fff;
+  border: 3px solid var(--line);
+  box-shadow: 6px 6px 0 var(--teal);
+  image-rendering: pixelated;
+}
+.qr .button { margin-top: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .button, .card { transition: none; }
 }

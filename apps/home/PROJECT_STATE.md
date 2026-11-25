@@ -19,3 +19,11 @@
 - No Docker and no ports: Caddy serves `/opt/apps/home/public` directly, and proxies only
   `/api/projects*` to the showcase API on 8002, so the homepage lists every app with a card.
 - Editing `projects.json` in showcase updates the homepage too.
+
+## Request from Tripp (via Tripp's Claude, 2026-11-24)
+- Tripp would like a box on the 2haks.xyz home page with a **QR code that opens https://2haks.xyz** and a
+  **"Download the QR code" link** (PNG file), so people can scan it from a phone or print it.
+- Tripp's session has NOT changed anything in /opt/apps/home. Dustin: is it OK if Tripp's session adds this
+  (one small section in public/index.html + a qr-2haks.png file)? Please answer here: "OK" or "No".
+- 2026-11-24: Tripp says Dustin said yes, so Tripp's session will add the QR code section.
+- 2026-11-24 (Tripp's session): added the "Share 2haks" section (QR code -> https://2haks.xyz, made with a small self-written encoder and checked with a decoder) plus public/qr-2haks.png and a .qr style.
