@@ -282,3 +282,55 @@ firetetris.2haks.xyz {
 		reverse_proxy 127.0.0.1:9301
 	}
 }
+
+fireflappy.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9402
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9401
+	}
+}
+
+fireasteroids.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9502
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9501
+	}
+}
+
+firememory.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9602
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9601
+	}
+}
+
+firedodge.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9702
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9701
+	}
+}

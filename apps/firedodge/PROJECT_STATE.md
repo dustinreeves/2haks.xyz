@@ -7,7 +7,7 @@
 - [x] API (FastAPI + SQLite): `/api/health`, `/api/info`, `/api/scores`, `/api/leaderboard`, with plausibility checks from `content/game.json`
 - [x] CLI `firedodge` (info / leaderboard / validate)
 - [x] Docker (9701/9702, hardened like firepong), RUNBOOK.md, tests
-- [ ] Caddy block, PORTS.md rows, showcase card (see `deploy/Caddyfile.snippet`); check this box once deployed
+- [x] Caddy block (appended after a backup), PORTS.md rows, showcase card: live since 2026-11-29
 
 ## Next steps
 - Hand play-test with keyboard, phone and controller, then tune speeds

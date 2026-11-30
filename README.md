@@ -15,11 +15,11 @@ because the next sync will overwrite your changes.
 |---|---|---|---|---|
 | [Boss Builder](apps/bossbuilder/) | [bossbuilder.2haks.xyz](https://bossbuilder.2haks.xyz) | Co-authored | A 2D platformer where you play the boss! Build a trap-filled level, then stop the horde of AI heroes racing for the flag and earn golden coins for new traps, bosses and upgrades. | `9945c81` 2026-10-01, Tripp: Explain squish recovery in help |
 | [Chemo Crew Quiz](apps/chemoquiz/) | [chemoquiz.2haks.xyz](https://chemoquiz.2haks.xyz) | Dustin | A chemotherapy quiz made for Courtney's nurse friends: Diedra, Jessica, Jennifer, Austina, Jody, Lisa, Laura, Wendy and Elizabeth. Pick your name, answer 12 random questions (extravasations, nadirs, antidotes, hazardous-drug safety), and learn something from every explanation. | `2717f4a` 2026-10-01, Dustin Reeves: Add Chemo Crew Quiz for Courtney's nurse friends |
-| [fireasteroids](apps/fireasteroids/) | not listed yet | Tripp | No showcase card yet. | `adaf154` 2026-11-29, Tripp: Initial fireasteroids |
+| [fireasteroids](apps/fireasteroids/) | not listed yet | Tripp | No showcase card yet. | `b0d6d94` 2026-11-29, Tripp: Mark deployed |
 | [firebreakout](apps/firebreakout/) | not listed yet | Tripp | No showcase card yet. | `ca00cae` 2026-11-29, Tripp: Mark deployed |
-| [firedodge](apps/firedodge/) | not listed yet | Tripp | No showcase card yet. | `63f7761` 2026-11-29, Tripp: Initial firedodge |
-| [fireflappy](apps/fireflappy/) | not listed yet | Tripp | No showcase card yet. | `f33c658` 2026-11-29, Tripp: Initial fireflappy |
-| [firememory](apps/firememory/) | not listed yet | Tripp | No showcase card yet. | `9d39f3e` 2026-11-29, Tripp: Initial firememory |
+| [firedodge](apps/firedodge/) | not listed yet | Tripp | No showcase card yet. | `7117bae` 2026-11-29, Tripp: Mark deployed |
+| [fireflappy](apps/fireflappy/) | not listed yet | Tripp | No showcase card yet. | `86e024b` 2026-11-29, Tripp: Mark deployed |
+| [firememory](apps/firememory/) | not listed yet | Tripp | No showcase card yet. | `8957426` 2026-11-29, Tripp: Mark deployed |
 | [Fire Pong](apps/firepong/) | [firepong.2haks.xyz](https://firepong.2haks.xyz) | Tripp | Pong with power-ups on Tripp's own Fire Raze engine: bigger paddles, multiball, shields, magnets and portals pop up on the table. Play the computer or a friend, and put your wins on the leaderboard. | `79449a5` 2026-11-10, Tripp: Everybody can tilt: own tilt keys per player, on-screen tilt buttons on touch screens |
 | [fireracer](apps/fireracer/) | not listed yet | Tripp | No showcase card yet. | `b85a1f8` 2026-11-29, Tripp: Mark deployed |
 | [firesnake](apps/firesnake/) | not listed yet | Tripp | No showcase card yet. | `bebbdda` 2026-11-29, Tripp: Mark deployed |

@@ -35,3 +35,11 @@ Take the next free number, add a row here, and append (never replace) your block
 | 9202 | fireracer | api | fireracer.2haks.xyz/api/* |
 | 9301 | firetetris | web (nginx) | firetetris.2haks.xyz |
 | 9302 | firetetris | api | firetetris.2haks.xyz/api/* |
+| 9401 | fireflappy | web (nginx) | fireflappy.2haks.xyz |
+| 9402 | fireflappy | api | fireflappy.2haks.xyz/api/* |
+| 9501 | fireasteroids | web (nginx) | fireasteroids.2haks.xyz |
+| 9502 | fireasteroids | api | fireasteroids.2haks.xyz/api/* |
+| 9601 | firememory | web (nginx) | firememory.2haks.xyz |
+| 9602 | firememory | api | firememory.2haks.xyz/api/* |
+| 9701 | firedodge | web (nginx) | firedodge.2haks.xyz |
+| 9702 | firedodge | api | firedodge.2haks.xyz/api/* |
