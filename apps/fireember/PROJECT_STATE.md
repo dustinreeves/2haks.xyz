@@ -22,3 +22,13 @@
 - Ports **9801 (web)** and **9802 (api)** are ours. `data/` is owned by uid 10001; don't chown it to a person.
 - The Caddy block is appended after a timestamped backup, validated, then reloaded.
 - All the arcade games share the same API/CLI/web code; they only differ in `game.js` and `content/game.json`.
+
+## Shooter notes (written 2026-11-29 by Tripp's Claude)
+- Engine: three.js r160 (vendored, MIT) plus our own GLSL shaders in `web/public/ember-shaders.js` (post-processing, ember skin, reactor, screens, fireballs).
+- One big connected map, built from rooms in `web/public/ember-data.js` (grid, 2.5 m cells). Story text, spawns, pickups and terminals are in the same file.
+- Textures: 5 CC0 packs from ambientCG (colour + normal only), credited in `web/public/CREDITS.md`.
+- Creatures and guns are built from boxes in code and animated by code. No downloaded animations or models yet.
+- Tested in the browser through `/?dev` (window.fireember): doors, red door and keycard, shooting, enemy chase, the Warden fight, console ending, leaderboard plausibility. NOT hand-played with a real mouse yet.
+- Known gaps: no minimap, no save game, sounds are simple synthesised ones, touch controls are basic.
+- Next ideas: more maps joined to this one (outdoor ridge, mine shafts), a rifle-grenade, real skeletal animations (needs approval before downloading), ambient music.
+- Score limits live in `content/game.json` (max_rate 120, slack 3500, min_seconds 45): raise them if you add more enemies or points.

@@ -701,13 +701,16 @@ const shell = createShell({
   onPlay(m) {
     for (const k in held) held[k] = false;
     reset(m); startHum(); loop.start();
-    canvas.requestPointerLock?.();
+    lockPointer();
   },
   onPause() { loop.stop(); stopHum(); },
   onResume() { loop.start(); startHum(); say("Click the screen to look around with the mouse.", 4); },
   onMenu() { loop.stop(); stopHum(); document.exitPointerLock?.(); },
 });
 
+function lockPointer() {
+  try { const r = canvas.requestPointerLock?.(); if (r && r.catch) r.catch(() => {}); } catch { /* no mouse capture here: arrow keys still work */ }
+}
 const KEYS = {
   KeyW: "forward", ArrowUp: "forward", KeyS: "back", ArrowDown: "back", KeyA: "left", KeyD: "right",
   ArrowLeft: "turnL", ArrowRight: "turnR", ShiftLeft: "sprint", ShiftRight: "sprint", Space: "fire",
@@ -736,7 +739,7 @@ document.addEventListener("mousemove", (e) => {
 canvas.addEventListener("pointerdown", (e) => {
   if (shell.state !== "playing") return;
   if (e.pointerType === "mouse") {
-    if (!locked) { canvas.requestPointerLock?.(); return; }
+    if (!locked) { lockPointer(); return; }
     if (e.button === 0) held.fire = true;
   } else { touchLook = { x: e.clientX, y: e.clientY }; }
 });
