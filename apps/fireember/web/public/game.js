@@ -6,6 +6,8 @@ import { $, createShell, createLoop, sfx, clamp, bindTouch } from "./common.js";
 import { W, H, CELL, WALL_H, MAP1 } from "./ember-data.js";
 import { MAP2 } from "./ember-map2.js";
 import * as SH from "./ember-shaders.js";
+import { FBXLoader } from "./FBXLoader.js";
+import * as SkeletonUtils from "./SkeletonUtils.js";
 
 const canvas = $("scene");
 const playBtn = $("play-btn");
@@ -55,13 +57,18 @@ addEventListener("resize", () => {
 
 // ---------------------------------------------------------------- textures and materials
 const loader = new THREE.TextureLoader();
-const texNames = ["Concrete034", "Bricks059", "Metal038", "PaintedMetal012", "Tiles074"];
+const texNames = ["concrete_wall_008", "brick_wall_005", "rusty_metal_03", "painted_concrete_02", "concrete_tiles", "cracked_concrete", "rock_embedded_concrete_wall"];
 const tex = {};
 await Promise.all(texNames.map(async (n) => {
-  const [c, nm] = await Promise.all([loader.loadAsync(`assets/tex/${n}_color.jpg`), loader.loadAsync(`assets/tex/${n}_normal.jpg`)]);
+  const [c, nm] = await Promise.all([loader.loadAsync(`assets/tex/${n}_diff.jpg`), loader.loadAsync(`assets/tex/${n}_nor_gl.jpg`)]);
   c.colorSpace = THREE.SRGBColorSpace;
   for (const t of [c, nm]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
   tex[n] = { c, n: nm };
+}));
+
+const models = {};
+await Promise.all(["Skeleton", "Slime", "Bat", "Dragon"].map(async (n) => {
+  try { models[n] = await new FBXLoader().loadAsync(`assets/models/${n}.fbx`); } catch (err) { console.warn("model failed, using built-in creature:", n, err); }
 }));
 
 const matCache = new Map();
@@ -72,8 +79,8 @@ function surface(name, tint) {
   }
   return matCache.get(key);
 }
-const WALL = { "#": ["Concrete034", 0xb0aaa4], B: ["Bricks059", 0xc8b4a8], M: ["PaintedMetal012", 0xb8b8c0], N: ["Metal038", 0xb0b4bc], T: ["Tiles074", 0xd0d4d8] };
-const FLOOR = { ".": ["Concrete034", 0x8a847e], ",": ["Metal038", 0x9a9aa2], ":": ["Tiles074", 0xa8acb0], ";": ["PaintedMetal012", 0x8c8c94] };
+const WALL = { "#": ["concrete_wall_008", 0xc8c4be], B: ["brick_wall_005", 0xd8c8c0], M: ["painted_concrete_02", 0xc0c0c8], N: ["rusty_metal_03", 0x9a9692], T: ["concrete_tiles", 0xd8dce0] };
+const FLOOR = { ".": ["cracked_concrete", 0xa09a94], ",": ["rusty_metal_03", 0x8a8682], ":": ["concrete_tiles", 0xc0c4c8], ";": ["rock_embedded_concrete_wall", 0xa8a49e] };
 
 // ---------------------------------------------------------------- world geometry (rebuilt for each map)
 const MAPS = [MAP1, MAP2];
@@ -140,11 +147,11 @@ function buildWorld(d) {
       } else {
         const [fname, ftint] = FLOOR[cell.floor || "."];
         quad(bucket(fname, ftint), [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [0, 1, 0], 1.6, 1.6);
-        quad(bucket("Concrete034", 0x5a5652), [x0, WALL_H, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [x0, WALL_H, z1], [0, -1, 0], 1.6, 1.6);
+        quad(bucket("concrete_wall_008", 0x686460), [x0, WALL_H, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [x0, WALL_H, z1], [0, -1, 0], 1.6, 1.6);
         if (cell.k === "d") {
           const eastWest = open(x - 1, y) && open(x + 1, y); // passage runs east-west: the slab faces across it
           const geo = new THREE.BoxGeometry(eastWest ? 0.35 : CELL, WALL_H, eastWest ? CELL : 0.35);
-          const mesh = new THREE.Mesh(geo, cell.kind === "R" ? surface("PaintedMetal012", d.keyHex) : surface("Metal038", 0x9aa0a8));
+          const mesh = new THREE.Mesh(geo, cell.kind === "R" ? surface("painted_concrete_02", d.keyHex) : surface("rusty_metal_03", 0xb8b0a8));
           mesh.position.set(x0 + CELL / 2, WALL_H / 2, z0 + CELL / 2);
           world.add(mesh);
           doors.set(y * W + x, { x, y, kind: cell.kind, mesh, open: 0, baseY: WALL_H / 2 });
@@ -164,13 +171,13 @@ function buildWorld(d) {
   // lights and lamps
   lamps = [];
   for (const L of d.LIGHTS) {
-    const p = new THREE.PointLight(L.c, L.i * 9, L.d * 0.8, 1.4);
+    const p = new THREE.PointLight(L.c, L.i * 2.6, L.d * 0.8, 1.4);
     p.position.set(L.x * CELL, WALL_H - 0.5, L.y * CELL);
     world.add(p);
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.35), new THREE.MeshBasicMaterial({ color: L.c }));
     lamp.position.set(L.x * CELL, WALL_H - 0.08, L.y * CELL);
     world.add(lamp);
-    lamps.push({ p, base: L.i * 9, phase: Math.random() * 10 });
+    lamps.push({ p, base: L.i * 2.6, phase: Math.random() * 10 });
   }
 
   // the glowing column in the middle of the big room (shader)
@@ -180,7 +187,7 @@ function buildWorld(d) {
   );
   reactorMesh.position.set((d.REACTOR.x + 0.5) * CELL, WALL_H / 2, (d.REACTOR.y + 0.5) * CELL);
   world.add(reactorMesh);
-  reactorLight = new THREE.PointLight(0xff5a1a, 90, 30, 1.4);
+  reactorLight = new THREE.PointLight(0xff5a1a, 20, 30, 1.4);
   reactorLight.position.set(reactorMesh.position.x, 2, reactorMesh.position.z);
   world.add(reactorLight);
 
@@ -211,12 +218,18 @@ function addPickup(t, x, y) {
 
 // ---------------------------------------------------------------- creatures (built from boxes, skinned by our shader)
 const TYPES = {
-  cinder: { hp: 45, speed: 3.5, dmg: 10, range: 1.5, cd: 0.9, pts: 100, scale: 1, r: 0.42, tint: [0.55, 0.5, 0.48], heat: 0.4 },
-  spitter: { hp: 32, speed: 2.3, dmg: 12, range: 0, cd: 1.9, pts: 150, scale: 0.95, r: 0.4, tint: [0.4, 0.42, 0.5], heat: 0.8, hunch: true },
-  warden: { hp: 2600, speed: 2.7, dmg: 28, range: 3.4, cd: 1.3, pts: 2000, scale: 2.5, r: 1.0, tint: [0.3, 0.24, 0.24], heat: 1.6, horns: true, boss: true, fan: 3 },
-  crawler: { hp: 18, speed: 5.6, dmg: 6, range: 1.2, cd: 0.6, pts: 60, scale: 0.62, r: 0.3, tint: [0.36, 0.32, 0.3], heat: 0.9, hunch: true },
-  brute: { hp: 240, speed: 2.9, dmg: 24, range: 2.0, cd: 1.1, pts: 350, scale: 1.55, r: 0.65, tint: [0.46, 0.34, 0.3], heat: 0.7 },
-  mother: { hp: 3400, speed: 2.2, dmg: 30, range: 3.0, cd: 1.2, pts: 3500, scale: 2.3, r: 0.95, tint: [0.22, 0.2, 0.3], heat: 2.0, horns: true, boss: true, fan: 5, spawns: true },
+  cinder: { hp: 45, speed: 3.5, dmg: 10, range: 1.5, cd: 0.9, pts: 100, scale: 1, r: 0.42, tint: [0.55, 0.5, 0.48], heat: 0.4,
+    model: "Skeleton", ms: 0.0038, glow: 0.12, emissive: 0xff4a10, color: 0x3a2a22, clips: { idle: "idle", walk: "running", attack: "attack", death: "death" } },
+  spitter: { hp: 32, speed: 2.3, dmg: 12, range: 0, cd: 1.9, pts: 150, scale: 0.95, r: 0.4, tint: [0.4, 0.42, 0.5], heat: 0.8, hunch: true,
+    model: "Bat", ms: 0.0034, hover: 1.0, hitLo: 0.5, hitHi: 1.9, glow: 0.18, emissive: 0xff3000, color: 0x3a1a10, clips: { idle: "flying", walk: "flying", attack: "attack", death: "death" } },
+  warden: { hp: 2600, speed: 2.7, dmg: 28, range: 3.4, cd: 1.3, pts: 2000, scale: 1.7, r: 0.9, tint: [0.3, 0.24, 0.24], heat: 1.6, horns: true, boss: true, fan: 3,
+    model: "Skeleton", ms: 0.0064, glow: 0.3, emissive: 0xff2200, color: 0x4a1c12, clips: { idle: "idle", walk: "running", attack: "attack", death: "death" } },
+  crawler: { hp: 18, speed: 5.6, dmg: 6, range: 1.2, cd: 0.6, pts: 60, scale: 0.62, r: 0.3, tint: [0.36, 0.32, 0.3], heat: 0.9, hunch: true,
+    model: "Slime", ms: 0.0032, hitHi: 0.9, glow: 0.22, emissive: 0xff5a10, color: 0xe05a14, clips: { idle: "idle", walk: "walk", attack: "attack", death: "death" } },
+  brute: { hp: 240, speed: 2.9, dmg: 24, range: 2.0, cd: 1.1, pts: 350, scale: 1.3, r: 0.7, tint: [0.46, 0.34, 0.3], heat: 0.7,
+    model: "Slime", ms: 0.0068, hitHi: 1.9, glow: 0.22, emissive: 0xff3a00, color: 0xa03010, clips: { idle: "idle", walk: "walk", attack: "attack", death: "death" } },
+  mother: { hp: 3400, speed: 2.2, dmg: 30, range: 3.0, cd: 1.2, pts: 3500, scale: 1.5, r: 1.15, tint: [0.22, 0.2, 0.3], heat: 2.0, horns: true, boss: true, fan: 5, spawns: true,
+    model: "Dragon", ms: 0.0125, hover: 1.6, hitLo: 0.3, hitHi: 3.4, glow: 0.4, emissive: 0x7a20ff, color: 0x3a2050, clips: { idle: "flying", walk: "flying", attack: "attack", death: "death" } },
 };
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 function limb(mat, w, h, d, px, py, pz) {
@@ -226,7 +239,7 @@ function limb(mat, w, h, d, px, py, pz) {
   pivot.add(m); pivot.position.set(px, py, pz);
   return pivot;
 }
-function makeCreature(type) {
+function makeBoxCreature(type) {
   const T = TYPES[type];
   const u = { time: { value: Math.random() * 10 }, heat: { value: T.heat }, hit: { value: 0 }, tint: { value: new THREE.Vector3(...T.tint) } };
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: SH.skin.vertex, fragmentShader: SH.skin.fragment });
@@ -246,14 +259,55 @@ function makeCreature(type) {
   return { g, body, u, parts: { legL, legR, armL, armR } };
 }
 
+// Animated model creature (Quaternius CC0 monsters), tinted with an ember glow.
+function makeModelCreature(type) {
+  const T = TYPES[type], src = models[T.model];
+  if (!src) return null;
+  const obj = SkeletonUtils.clone(src);
+  obj.scale.setScalar(T.ms);
+  obj.rotation.y = T.yawOff || 0;
+  const mats = [];
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false;
+    const list = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => {
+      const c = m.clone();
+      if (T.color) c.color.lerp(new THREE.Color(T.color), 0.65);
+      if (c.specular) c.specular.set(0x1a1a1a);
+      c.emissive = new THREE.Color(T.emissive); c.emissiveIntensity = T.glow; c.userData.base = T.glow;
+      mats.push(c); return c;
+    });
+    o.material = Array.isArray(o.material) ? list : list[0];
+  });
+  const g = new THREE.Group(); g.add(obj);
+  const mixer = new THREE.AnimationMixer(obj), actions = {};
+  for (const [key, frag] of Object.entries(T.clips)) {
+    const clip = src.animations.find((a) => a.name.toLowerCase().endsWith(`_${frag}`));
+    if (clip) actions[key] = mixer.clipAction(clip);
+  }
+  scene.add(g);
+  const u = { time: { value: Math.random() * 10 }, heat: { value: T.heat }, hit: { value: 0 } };
+  return { g, body: obj, u, mixer, actions, mats, parts: null, cur: null };
+}
+function makeCreature(type) { return makeModelCreature(type) || makeBoxCreature(type); }
+function playClip(e, key, opts = {}) {
+  const a = e.actions[key] || e.actions.idle;
+  if (!a) return;
+  if (e.cur === a) { if (opts.speed) a.timeScale = opts.speed; return; }
+  if (e.cur) e.cur.fadeOut(0.15);
+  a.reset(); a.enabled = true; a.setLoop(opts.once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+  a.clampWhenFinished = !!opts.once; a.timeScale = opts.speed || 1; a.fadeIn(0.15).play();
+  e.cur = a;
+}
+
 let enemies = [];
 function spawnEnemy(def, mult) {
   const T = TYPES[def.t], m = makeCreature(def.t);
   const e = {
     type: def.t, T, ...m, x: def.x * CELL, z: def.y * CELL, hp: T.hp * mult, maxHp: T.hp * mult, dmg: T.dmg * mult,
-    state: "idle", cd: 0.5 + Math.random(), yaw: Math.random() * 6.28, walk: 0, think: Math.random() * 0.3, fall: 0, wind: 0, fireN: 0, spawnT: 5, dead: false,
+    state: "idle", cd: 0.5 + Math.random(), yaw: Math.random() * 6.28, walk: 0, think: Math.random() * 0.3, fall: 0, wind: 0, fireN: 0, spawnT: 5, atk: 0, dead: false,
   };
-  e.g.position.set(e.x, 0, e.z);
+  e.g.position.set(e.x, T.hover || 0, e.z);
   enemies.push(e);
 }
 
@@ -375,7 +429,7 @@ function enterMap(i) {
   px = def.START.x * CELL; pz = def.START.y * CELL; yaw = def.START.yaw; pitch = 0;
   hasKey = false; bossDead = false; bossAwake = false; ending = 0; zonesSeen = {}; msgT = 0; flowT = 0;
   consoleObj.u.colour.value.set(0xff6030);
-  reactorU.power.value = 1; if (reactorLight) reactorLight.intensity = 90;
+  reactorU.power.value = 1; if (reactorLight) reactorLight.intensity = 20;
   for (const e of def.ENEMIES) spawnEnemy(e, mult);
   for (const p of def.PICKUPS) addPickup(p.t, p.x, p.y);
   updateHud();
@@ -432,8 +486,8 @@ function castShot(ox, oy, oz, dx, dy, dz, dmg) {
     const t = (ex * dx + ez * dz) / (L * L);
     if (t <= 0 || t >= wd) continue;
     const off = Math.abs(ex * dz - ez * dx) / L;
-    const height = 1.95 * e.T.scale, y = oy + dy * t;
-    if (off < e.T.r * 0.95 && y >= 0 && y <= height && (!best || t < best.t)) best = { e, t, head: y > height * 0.8 };
+    const lo = e.T.hitLo ?? 0, height = e.T.hitHi ?? 1.95 * e.T.scale, y = oy + dy * t;
+    if (off < e.T.r * 0.95 && y >= lo && y <= height && (!best || t < best.t)) best = { e, t, head: y > height * 0.8 };
   }
   if (best) hurtEnemy(best.e, best.head ? dmg * 2 : dmg);
   return best ? best.t : wd;
@@ -517,17 +571,23 @@ function damagePlayer(n) {
 
 function updateEnemy(e, dt) {
   e.u.time.value += dt; e.u.hit.value = Math.max(0, e.u.hit.value - dt * 4);
+  if (e.mats) for (const m of e.mats) m.emissiveIntensity = m.userData.base * (0.85 + 0.15 * Math.sin(e.u.time.value * 3)) + e.u.hit.value * 2.2;
   if (e.dead) {
     e.fall = Math.min(1, e.fall + dt * 2.2);
-    e.body.rotation.x = -e.fall * 1.5; e.g.position.y = -0.05 * e.fall;
+    if (e.mixer) {
+      if (!e.dying) { e.dying = true; playClip(e, "death", { once: true }); }
+      e.mixer.update(dt); e.g.position.y = (e.T.hover || 0) * (1 - e.fall);
+    } else { e.body.rotation.x = -e.fall * 1.5; e.g.position.y = -0.05 * e.fall; }
     return;
   }
   const dx = px - e.x, dz = pz - e.z, dist = Math.hypot(dx, dz);
   e.cd -= dt; e.think -= dt;
   if (e.state === "idle") {
     if (e.think <= 0) { e.think = 0.25; if ((dist < 5 || (dist < 13 && los(e.x, e.z, px, pz))) && !(e.T.boss && !zonesSeen[def.bossZone])) e.state = "chase"; }
-    e.body.rotation.y = Math.sin(e.u.time.value * 0.6) * 0.15;
-    e.parts.armL.rotation.x = e.parts.armR.rotation.x = Math.sin(e.u.time.value) * 0.1;
+    if (e.mixer) { playClip(e, "idle"); e.mixer.update(dt); } else {
+      e.body.rotation.y = Math.sin(e.u.time.value * 0.6) * 0.15;
+      e.parts.armL.rotation.x = e.parts.armR.rotation.x = Math.sin(e.u.time.value) * 0.1;
+    }
     return;
   }
   if (e.T.boss) bossAwake = true;
@@ -542,13 +602,13 @@ function updateEnemy(e, dt) {
     if (dist > 11 || !sees) { [mx, mz] = toward(); }
     else if (dist < 6.5) { mx = -dx / dist; mz = -dz / dist; speed *= 0.9; }
     else { mx = -dz / dist * Math.sin(e.u.time.value * 0.7); mz = dx / dist * Math.sin(e.u.time.value * 0.7); speed *= 0.6; }
-    if (sees && dist < 18 && e.cd <= 0) { e.cd = e.T.cd + Math.random() * 0.8; spawnBall(e.x, 1.4, e.z, px, 1.1, pz, e.dmg); }
+    if (sees && dist < 18 && e.cd <= 0) { e.cd = e.T.cd + Math.random() * 0.8; e.atk = 0.6; spawnBall(e.x, 1.4, e.z, px, 1.1, pz, e.dmg); }
   } else if (e.T.boss) {
     if (dist > e.T.range * 0.8) [mx, mz] = toward();
     if (sees && dist > 6 && e.cd <= 0 && e.fireN <= 0) {
       e.fireN = 3.2;
       for (const a of Array.from({ length: e.T.fan || 3 }, (_, k) => (k - ((e.T.fan || 3) - 1) / 2) * 0.28)) { const c = Math.cos(a), s = Math.sin(a); spawnBall(e.x, 2.6, e.z, e.x + (dx * c - dz * s), 2.0, e.z + (dx * s + dz * c), e.dmg * 0.55, 9); }
-      e.cd = 0.8;
+      e.cd = 0.8; e.atk = 0.9;
     }
     e.fireN -= dt; e.spawnT -= dt;
     if (e.T.spawns && e.spawnT <= 0 && enemies.filter((o) => !o.dead && o.type === "crawler").length < 8) {
@@ -556,10 +616,10 @@ function updateEnemy(e, dt) {
       const ang = Math.random() * 6.28, sx = e.x + Math.cos(ang) * 2.4, sz = e.z + Math.sin(ang) * 2.4;
       if (!blocked(sx, sz, 0.3)) { spawnEnemy({ t: "crawler", x: sx / CELL, y: sz / CELL }, mult); enemies[enemies.length - 1].state = "chase"; }
     }
-    if (dist < e.T.range && e.cd <= 0) { e.wind = 0.45; e.cd = e.T.cd; }
+    if (dist < e.T.range && e.cd <= 0) { e.wind = 0.45; e.cd = e.T.cd; e.atk = 0.9; }
   } else {
     if (dist > e.T.range * 0.85) [mx, mz] = toward();
-    if (dist < e.T.range && e.cd <= 0) { e.wind = 0.35; e.cd = e.T.cd; }
+    if (dist < e.T.range && e.cd <= 0) { e.wind = 0.35; e.cd = e.T.cd; e.atk = 0.9; }
   }
   if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0 && Math.hypot(px - e.x, pz - e.z) < e.T.range * 1.25) { damagePlayer(e.dmg); noise(0.1, 0.2, 800); } mx = mz = 0; }
   // keep a little apart from friends
@@ -575,10 +635,19 @@ function updateEnemy(e, dt) {
   const faceYaw = (sees ? Math.atan2(dx, dz) : e.yaw);
   e.g.rotation.y += Math.atan2(Math.sin(faceYaw - e.g.rotation.y), Math.cos(faceYaw - e.g.rotation.y)) * Math.min(1, dt * 8);
   e.g.position.x = e.x; e.g.position.z = e.z;
-  const sw = Math.sin(e.walk) * 0.8;
-  e.parts.legL.rotation.x = sw; e.parts.legR.rotation.x = -sw;
-  const lift = e.wind > 0 ? -2.2 * (1 - e.wind / 0.45) : 0;
-  e.parts.armL.rotation.x = e.wind > 0 ? lift : -sw * 0.7; e.parts.armR.rotation.x = e.wind > 0 ? lift : sw * 0.7;
+  e.atk -= dt;
+  if (e.mixer) {
+    e.g.position.y = e.T.hover || 0;
+    if (e.atk > 0) playClip(e, "attack");
+    else if (ml > 0.01) playClip(e, "walk", { speed: clamp(speed / 3.2, 0.7, 1.8) });
+    else playClip(e, "idle");
+    e.mixer.update(dt);
+  } else {
+    const sw = Math.sin(e.walk) * 0.8;
+    e.parts.legL.rotation.x = sw; e.parts.legR.rotation.x = -sw;
+    const lift = e.wind > 0 ? -2.2 * (1 - e.wind / 0.45) : 0;
+    e.parts.armL.rotation.x = e.wind > 0 ? lift : -sw * 0.7; e.parts.armR.rotation.x = e.wind > 0 ? lift : sw * 0.7;
+  }
 }
 
 // ---------------------------------------------------------------- main loop
@@ -608,7 +677,7 @@ function step(dt) {
   kick = Math.max(0, kick - dt * 0.9);
   if (flash <= 0) { muzzleLight.intensity = 0; flashSprite.visible = false; }
   if (ending) {
-    ending -= dt; reactorU.power.value = Math.max(0, ending / 3); if (reactorLight) reactorLight.intensity = 90 * reactorU.power.value;
+    ending -= dt; reactorU.power.value = Math.max(0, ending / 3); if (reactorLight) reactorLight.intensity = 20 * reactorU.power.value;
     if (ending <= 0) { ending = 0; if (mapIndex < MAPS.length - 1) advanceMap(); else { alive = false; finish(true); } }
   }
   if (alive) {
@@ -706,7 +775,7 @@ function draw() {
   reactorU.time.value = t; flashSprite.material.uniforms.time.value = t;
   for (const u of screenMats) u.time.value = t;
   for (const l of lamps) l.p.intensity = l.base * (0.88 + 0.12 * Math.sin(t * 7 + l.phase) * Math.sin(t * 3.1 + l.phase * 2));
-  if (!ending && reactorLight) reactorLight.intensity = 85 + Math.sin(t * 4) * 10;
+  if (!ending && reactorLight) reactorLight.intensity = 19 + Math.sin(t * 4) * 2.5;
   postUniforms.time.value = t; postUniforms.hurt.value = hurt; postUniforms.health.value = clamp(hp / 100, 0, 1);
   postUniforms.flash.value = Math.max(0, postUniforms.flash.value - 0.01);
   renderer.setRenderTarget(rt);

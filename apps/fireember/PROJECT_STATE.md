@@ -38,3 +38,9 @@
 - New creatures: crawler (fast, small), brute (tanky), Ember Mother (final boss, spawns crawlers). Blue key and blue door.
 - Tested through `/?dev` (window.fireember.goMap(1)): every room reachable, nothing spawns in walls, key/door, boss fight, ending.
 - Score limits updated in `content/game.json` (slack 4000, min_seconds 10).
+
+## Models and textures upgrade (2026-11-29)
+- Textures are now Poly Haven CC0 1K sets (concrete, brick, rusty metal, painted concrete, tiles, cracked concrete, rock-embedded concrete), diffuse + normal.
+- Monsters are Quaternius CC0 animated FBX models (Skeleton, Slime, Bat, Dragon) loaded with three.js FBXLoader and SkeletonUtils (vendored in web/public, imports pointed at local files). If a model fails to load, the older code-made creatures are used instead.
+- Mapping: cinder/Warden = Skeleton, crawler/brute = Slime, spitter = Bat (hovers), Ember Mother = Dragon. Each gets an ember glow tint in TYPES (game.js).
+- Credits and licences: web/public/CREDITS.md and assets/models/QUATERNIUS-LICENSE.txt.

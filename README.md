@@ -18,7 +18,7 @@ because the next sync will overwrite your changes.
 | [fireasteroids](apps/fireasteroids/) | not listed yet | Tripp | No showcase card yet. | `b0d6d94` 2026-11-29, Tripp: Mark deployed |
 | [firebreakout](apps/firebreakout/) | not listed yet | Tripp | No showcase card yet. | `ca00cae` 2026-11-29, Tripp: Mark deployed |
 | [firedodge](apps/firedodge/) | not listed yet | Tripp | No showcase card yet. | `7117bae` 2026-11-29, Tripp: Mark deployed |
-| [fireember](apps/fireember/) | not listed yet | Tripp | No showcase card yet. | `510fd78` 2026-11-29, Tripp: Add map 2: The Deep Shafts |
+| [fireember](apps/fireember/) | not listed yet | Tripp | No showcase card yet. | `353f55f` 2026-11-29, Tripp: Poly Haven textures and animated Quaternius monster models |
 | [fireflappy](apps/fireflappy/) | not listed yet | Tripp | No showcase card yet. | `86e024b` 2026-11-29, Tripp: Mark deployed |
 | [firememory](apps/firememory/) | not listed yet | Tripp | No showcase card yet. | `8957426` 2026-11-29, Tripp: Mark deployed |
 | [Fire Pong](apps/firepong/) | [firepong.2haks.xyz](https://firepong.2haks.xyz) | Tripp | Pong with power-ups on Tripp's own Fire Raze engine: bigger paddles, multiball, shields, magnets and portals pop up on the table. Play the computer or a friend, and put your wins on the leaderboard. | `79449a5` 2026-11-10, Tripp: Everybody can tilt: own tilt keys per player, on-screen tilt buttons on touch screens |
