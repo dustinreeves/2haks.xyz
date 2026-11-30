@@ -13,7 +13,7 @@ because the next sync will overwrite your changes.
 <!-- apps:start -->
 | App | Live at | By | What it is | Last commit |
 |---|---|---|---|---|
-| [backrooms](apps/backrooms/) | not listed yet | Tripp | No showcase card yet. | `b3fd666` 2026-11-29, Tripp: Add game notes to PROJECT_STATE |
+| [backrooms](apps/backrooms/) | not listed yet | Tripp | No showcase card yet. | `812f1b0` 2026-11-29, Tripp: Shorten showcase card description |
 | [Boss Builder](apps/bossbuilder/) | [bossbuilder.2haks.xyz](https://bossbuilder.2haks.xyz) | Co-authored | A 2D platformer where you play the boss! Build a trap-filled level, then stop the horde of AI heroes racing for the flag and earn golden coins for new traps, bosses and upgrades. | `9945c81` 2026-10-01, Tripp: Explain squish recovery in help |
 | [Chemo Crew Quiz](apps/chemoquiz/) | [chemoquiz.2haks.xyz](https://chemoquiz.2haks.xyz) | Dustin | A chemotherapy quiz made for Courtney's nurse friends: Diedra, Jessica, Jennifer, Austina, Jody, Lisa, Laura, Wendy and Elizabeth. Pick your name, answer 12 random questions (extravasations, nadirs, antidotes, hazardous-drug safety), and learn something from every explanation. | `2717f4a` 2026-10-01, Dustin Reeves: Add Chemo Crew Quiz for Courtney's nurse friends |
 | [fireasteroids](apps/fireasteroids/) | not listed yet | Tripp | No showcase card yet. | `b0d6d94` 2026-11-29, Tripp: Mark deployed |

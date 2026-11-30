@@ -1,8 +1,8 @@
-# Backrooms: Level 0 runbook
+# Backrooms runbook
 
 **URL:** https://backrooms.2haks.xyz
 **Folder:** `/opt/apps/backrooms` (a Git repo on the server)
-**What it does:** Endless yellow rooms, buzzing lights and something that only moves when you look away. Find the green exit. Scores go on a leaderboard (highest score wins).
+**What it does:** Two levels of endless rooms, dead lights and something that only moves when you look away. Find the exit. Scores go on a leaderboard (highest score wins).
 
 ## How it fits together
 

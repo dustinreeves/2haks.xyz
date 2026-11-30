@@ -30,3 +30,10 @@
 - Score: 5 pts/second survived + 40 per new room + 100 per note + escape bonus. Limits in `content/game.json` (max_rate 60, slack 6500).
 - Tested through `/?dev` (window.backrooms): level connectivity (exit and notes reachable), freeze rule, chase and death, notes, escape and scoring. NOT hand-played with a real mouse yet.
 - Ideas: more levels (Level 1 car park, Level 2 pipes), almond water pickups, a second kind of entity, a minimap off by default.
+
+## Level 1 added (2026-11-29)
+- `LEVELS` in web/public/game.js now holds two levels: Level 0 (yellow rooms) and Level 1 "The Habitable Zone" (cold concrete warehouse, big pillar halls, many dead lights, flashlight on by default).
+- Level 1 objective: flip 3 blue breakers (E) to power the exit door (red until powered). Stalkers are faster and more numerous (see `stalkerFirst`, `stalkerGap`, `maxStalkers`, `speed` per level, [normal, hard]).
+- Escaping Level 0 moves straight to Level 1 and keeps the clock; each level escape adds a bonus. Escaping Level 1 ends the run.
+- Score limits in `content/game.json` raised (slack 14000) because two escape bonuses can reach about 10,000 early.
+- Tested through `/?dev` (window.backrooms.goLevel(1)): connectivity of exit and breakers, dead door, breaker flipping, level change, final score. Not hand-played with a real mouse yet.

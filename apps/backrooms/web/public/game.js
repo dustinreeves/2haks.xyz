@@ -126,17 +126,74 @@ const floorMat = new THREE.MeshStandardMaterial({ map: carpetTex, bumpMap: carpe
 const ceilMat = new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 0.95, metalness: 0 });
 const panelMat = new THREE.MeshBasicMaterial({ color: 0xfff4c4 });
 
+// Level 1 is bare, cold concrete: formwork seams, water streaks, oil stains
+function streaks(g, r, s) {
+  for (let i = 0; i < 12; i++) {
+    const x = r() * s, gr = g.createLinearGradient(x, 0, x, s * 0.85);
+    gr.addColorStop(0, "rgba(28,24,16,0.38)"); gr.addColorStop(1, "rgba(28,24,16,0)");
+    g.fillStyle = gr; g.fillRect(x, 0, 3 + r() * 9, s * 0.85);
+  }
+}
+const concWallTex = canvasTex(512, (g, s) => {
+  const r = rand(21);
+  g.fillStyle = "#7c7c76"; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 16000; i++) { const v = 85 + r() * 75; g.fillStyle = `rgba(${v},${v},${v - 6},${(0.08 + r() * 0.2).toFixed(2)})`; g.fillRect(r() * s, r() * s, 2 + r() * 3, 2 + r() * 3); }
+  g.strokeStyle = "rgba(35,35,32,0.55)"; g.lineWidth = 2;
+  for (let y = 0; y < s; y += 128) { g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke(); }
+  g.strokeStyle = "rgba(35,35,32,0.25)";
+  for (let x = 0; x < s; x += 256) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, s); g.stroke(); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(20,20,18,0.35)"; g.beginPath(); g.arc(32 + (i % 4) * 128 + (r() * 4 - 2), 32 + Math.floor(i / 10) * 128 + (r() * 4 - 2), 3, 0, 6.28); g.fill(); } // tie-rod holes
+  stains(g, 22, s, r, "30,28,20"); streaks(g, r, s);
+});
+const concFloorTex = canvasTex(256, (g, s) => {
+  const r = rand(23);
+  g.fillStyle = "#5e5e5a"; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 12000; i++) { const v = 70 + r() * 60; g.fillStyle = `rgba(${v},${v},${v - 5},${(0.1 + r() * 0.2).toFixed(2)})`; g.fillRect(r() * s, r() * s, 2, 2); }
+  g.strokeStyle = "rgba(20,20,18,0.6)"; g.lineWidth = 2; g.strokeRect(0, 0, s, s); // expansion joints
+  stains(g, 12, s, r, "12,10,6");
+});
+const concCeilTex = canvasTex(256, (g, s) => {
+  const r = rand(25);
+  g.fillStyle = "#55554f"; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 6000; i++) { const v = 60 + r() * 50; g.fillStyle = `rgba(${v},${v},${v - 4},0.25)`; g.fillRect(r() * s, r() * s, 2, 2); }
+  stains(g, 10, s, r, "20,18,12");
+});
+const concWallMat = new THREE.MeshStandardMaterial({ map: concWallTex, bumpMap: concWallTex, bumpScale: 1.0, roughness: 0.95, metalness: 0 });
+const concFloorMat = new THREE.MeshStandardMaterial({ map: concFloorTex, bumpMap: concFloorTex, bumpScale: 1.4, roughness: 0.85, metalness: 0.05 });
+const concCeilMat = new THREE.MeshStandardMaterial({ map: concCeilTex, roughness: 0.95, metalness: 0 });
+
+const NOTES_0 = [
+  "DON'T LOOK AWAY. IT ONLY MOVES WHEN YOU DO.", "THE HUM GETS LOUDER NEAR THE EXIT. FOLLOW IT.",
+  "I WALKED 200 ROOMS. THEY ALL LOOK THE SAME. THEY ARE NOT THE SAME.", "THE EXIT IS GREEN. IT IS THE ONLY GREEN THING HERE.",
+];
+const NOTES_1 = [
+  "LEVEL 1. COLD. THE LIGHTS DIED HERE. KEEP THE FLASHLIGHT ON (F).", "THE DOOR IS DEAD WITHOUT POWER. THREE BREAKERS, BLUE LIGHTS. FLIP ALL THREE.",
+  "THERE ARE MORE OF THEM DOWN HERE. THEY ARE FASTER. DO NOT RUN OUT OF BREATH.", "IF YOU FIND THIS: THE EXIT IS NOT THE END. IT IS JUST ANOTHER DOOR.",
+];
+// The levels: textures, mood, how rooms are generated, and how nasty the stalkers are ([normal, hard])
+const LEVELS = [
+  { name: "LEVEL 0", wall: wallMat, floor: floorMat, ceil: ceilMat, panel: [1, 0.96, 0.77], lamp: 0xfff0b8, fog: [0x2a2410, 0.032], ambient: [0x8a7a40, 2.0], bg: 0x1a1608,
+    gen: { rooms: 20, wMin: 4, wMax: 11, pillar: 0.55, spacing: 3 }, dead: 0.1, stalkerFirst: [25, 12], stalkerGap: [70, 40], maxStalkers: [2, 3], speed: [3.4, 4.1], breakers: 0, notes: NOTES_0,
+    intro: ["LEVEL 0. You noclipped out of reality. Find the green light.", "LEVEL 0. You noclipped out of reality. Find the green light. There is more than one of them."] },
+  { name: "LEVEL 1", wall: concWallMat, floor: concFloorMat, ceil: concCeilMat, panel: [0.78, 0.88, 1], lamp: 0xc8dcff, fog: [0x080a0e, 0.05], ambient: [0x4a5470, 2.0], bg: 0x05070a,
+    gen: { rooms: 14, wMin: 7, wMax: 15, pillar: 0.92, spacing: 4 }, dead: 0.45, stalkerFirst: [14, 8], stalkerGap: [45, 28], maxStalkers: [3, 4], speed: [3.9, 4.7], breakers: 3, notes: NOTES_1,
+    intro: ["LEVEL 1. The yellow is gone. Cold concrete, dead lights. The exit door has no power: find three breakers.", "LEVEL 1. Cold concrete, dead lights, and they are faster. Flip three breakers to power the exit."] },
+];
+let lvl = 0;
+const LV = () => LEVELS[lvl];
+
 // ---------------------------------------------------------------- the level: random rooms joined by corridors
 const N = 44, CELL = 2.5, WALL_H = 3.0;
-let grid, rooms, startCell, exitCell, lightsList, notesList, dist = new Int16Array(N * N);
+let grid, rooms, startCell, exitCell, lightsList, notesList, breakersList = [], breakersDone = 0, exitFrameMat, bonus = 0, levelStart = 0, hintCd = 0, dist = new Int16Array(N * N);
 let world, lightPool = [], exitLight, exitMesh, noteMeshes = [], panelMesh;
 
 function generate(seed) {
+  const L = LV();
   const R = rand(seed), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   const g = Array.from({ length: N }, () => new Uint8Array(N).fill(1)); // 1 = wall
   rooms = [];
-  for (let tries = 0; tries < 200 && rooms.length < 20; tries++) {
-    const w = ri(4, 11), h = ri(4, 11), x = ri(2, N - w - 3), y = ri(2, N - h - 3);
+  for (let tries = 0; tries < 200 && rooms.length < L.gen.rooms; tries++) {
+    const w = ri(L.gen.wMin, L.gen.wMax), h = ri(L.gen.wMin, L.gen.wMax), x = ri(2, N - w - 3), y = ri(2, N - h - 3);
     if (rooms.some((o) => x < o.x + o.w + 2 && x + w + 2 > o.x && y < o.y + o.h + 2 && y + h + 2 > o.y)) continue;
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = 0;
     rooms.push({ x, y, w, h, cx: x + (w >> 1), cy: y + (h >> 1) });
@@ -154,7 +211,7 @@ function generate(seed) {
   }
   for (let k = 0; k < 5; k++) link(rooms[ri(0, rooms.length - 1)], rooms[ri(0, rooms.length - 1)]); // loops
   for (const rm of rooms) { // pillars in the big rooms, dead-end closets off the sides
-    if (rm.w >= 6 && rm.h >= 6) for (let j = rm.y + 1; j < rm.y + rm.h - 1; j += 3) for (let i = rm.x + 1; i < rm.x + rm.w - 1; i += 3) if (R() < 0.55 && !(i === rm.cx && j === rm.cy)) g[j][i] = 1;
+    if (rm.w >= 6 && rm.h >= 6) for (let j = rm.y + 1; j < rm.y + rm.h - 1; j += 3) for (let i = rm.x + 1; i < rm.x + rm.w - 1; i += 3) if (R() < L.gen.pillar && !(i === rm.cx && j === rm.cy)) g[j][i] = 1;
     if (R() < 0.6) { const len = ri(2, 5); for (let k = 1; k <= len; k++) { const x = rm.x + rm.w - 1 + k; if (x < N - 1 && g[rm.y + 1][x] === 1 && g[rm.y + 1][x + 1] !== 0) g[rm.y + 1][x] = 0; else break; } }
   }
   grid = g;
@@ -166,15 +223,18 @@ function generate(seed) {
   grid[startCell.y][startCell.x] = 0; grid[exitCell.y][exitCell.x] = 0;
   // ceiling lights on a regular spacing, a few dead
   lightsList = [];
-  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (!g[y][x] && x % 3 === 1 && y % 3 === 1) lightsList.push({ x, y, dead: R() < 0.1, phase: R() * 100, flick: R() < 0.12 });
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (!g[y][x] && x % L.gen.spacing === 1 && y % L.gen.spacing === 1) lightsList.push({ x, y, dead: R() < L.dead, phase: R() * 100, flick: R() < 0.12 });
   // scrawled notes in random side rooms
   notesList = [];
-  const texts = [
-    "DON'T LOOK AWAY. IT ONLY MOVES WHEN YOU DO.", "THE HUM GETS LOUDER NEAR THE EXIT. FOLLOW IT.",
-    "I WALKED 200 ROOMS. THEY ALL LOOK THE SAME. THEY ARE NOT THE SAME.", "THE EXIT IS GREEN. IT IS THE ONLY GREEN THING HERE.",
-  ];
+  const texts = L.notes;
   const pool = rooms.filter((r) => r !== rooms[0] && !(r.cx === exitCell.x && r.cy === exitCell.y));
   for (let i = 0; i < texts.length && pool.length; i++) { const rm = pool.splice(ri(0, pool.length - 1), 1)[0]; notesList.push({ x: rm.cx + 0.5, y: rm.cy + 0.5, text: texts[i], read: false }); }
+  // breakers (level 1): in the rooms farthest from the start, one per room
+  breakersList = [];
+  if (L.breakers) {
+    const far = rooms.filter((r) => r !== rooms[0] && !(r.cx === exitCell.x && r.cy === exitCell.y)).sort((a, b) => dist[b.cy * N + b.cx] - dist[a.cy * N + a.cx]).slice(0, Math.max(L.breakers + 2, 5));
+    for (let i = 0; i < L.breakers && far.length; i++) { const rm = far.splice(ri(0, far.length - 1), 1)[0]; breakersList.push({ x: rm.x + 0.5, y: rm.y + 0.5 + (rm.h > 2 ? 0 : 0), done: false, mesh: null }); }
+  }
 }
 
 // breadth-first distance map from a cell (used for placing things and for the stalker's pathing)
@@ -226,7 +286,7 @@ function buildWorld() {
     const cx = (l.x + 0.5) * CELL, cz = (l.y + 0.5) * CELL, hw = 0.75, hd = 0.35, y = WALL_H - 0.01;
     if (!l.dead) quad("panel", [cx - hw, y, cz - hd], [cx + hw, y, cz - hd], [cx + hw, y, cz + hd], [cx - hw, y, cz + hd], [0, -1, 0], 1, 1);
   }
-  const mats = { wall: wallMat, floor: floorMat, ceil: ceilMat, panel: panelMat };
+  const mats = { wall: LV().wall, floor: LV().floor, ceil: LV().ceil, panel: panelMat };
   for (const [k, o] of Object.entries(b)) {
     if (!o.p.length) continue;
     const g = new THREE.BufferGeometry();
@@ -239,19 +299,28 @@ function buildWorld() {
   }
   // the exit: a glowing green doorway you can see from far away
   exitMesh = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.2), new THREE.MeshBasicMaterial({ color: 0x1fff6a }));
+  exitFrameMat = new THREE.MeshBasicMaterial({ color: LV().breakers ? 0xff2a1a : 0x1fff6a });
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.2), exitFrameMat);
   frame.position.y = 1.2;
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.28), new THREE.MeshBasicMaterial({ color: 0xeafff0 }));
   sign.position.set(0, 2.55, 0.11);
   exitMesh.add(frame, sign);
   exitMesh.position.set((exitCell.x + 0.5) * CELL, 0, (exitCell.y + 0.5) * CELL);
   world.add(exitMesh);
-  exitLight = new THREE.PointLight(0x30ff80, 8, 16, 1.5); exitLight.position.set(exitMesh.position.x, 1.8, exitMesh.position.z + 0.4); world.add(exitLight);
+  exitLight = new THREE.PointLight(LV().breakers ? 0xff3020 : 0x30ff80, 8, 16, 1.5); exitLight.position.set(exitMesh.position.x, 1.8, exitMesh.position.z + 0.4); world.add(exitLight);
   // notes on the floor
   noteMeshes = notesList.map((n) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), new THREE.MeshBasicMaterial({ color: 0xf4f0e0 }));
     m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * 3; m.position.set(n.x * CELL, 0.02, n.y * CELL); world.add(m); return m;
   });
+  for (const bk of breakersList) { // a grey cabinet with a blue glowing switch plate
+    const cab = new THREE.Group();
+    const body = new THREE.Mesh(boxGeo2, new THREE.MeshStandardMaterial({ color: 0x2c2f33, roughness: 0.6, metalness: 0.5 })); body.scale.set(0.9, 1.7, 0.35); body.position.y = 0.85;
+    const plate = new THREE.Mesh(boxGeo2, new THREE.MeshBasicMaterial({ color: 0x2a8cff })); plate.scale.set(0.5, 0.35, 0.02); plate.position.set(0, 1.25, 0.19);
+    cab.add(body, plate); cab.position.set(bk.x * CELL, 0, bk.y * CELL); world.add(cab);
+    const glow = new THREE.PointLight(0x2a8cff, 5, 7, 1.6); glow.position.set(bk.x * CELL, 1.4, bk.y * CELL + 0.6); world.add(glow);
+    bk.mesh = plate; bk.light = glow;
+  }
   // a small pool of real lights that follows the player between the ceiling panels
   if (!lightPool.length) for (let i = 0; i < 7; i++) { const p = new THREE.PointLight(0xfff0b8, 6, 13, 1.4); scene.add(p); lightPool.push(p); }
 }
@@ -260,6 +329,7 @@ function buildWorld() {
 const stalkMat = new THREE.MeshBasicMaterial({ color: 0x030303 });
 const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const boxGeo2 = boxGeo;
 function makeStalker() {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const add = (w, h, d, x, y, z, mat = stalkMat, parent = body) => { const m = new THREE.Mesh(boxGeo, mat); m.scale.set(w, h, d); m.position.set(x, y, z); parent.add(m); return m; };
@@ -311,20 +381,44 @@ function thud(vol = 0.05, freq = 260) {
 }
 
 // ---------------------------------------------------------------- run control
+const ambient = new THREE.AmbientLight(0x8a7a40, 2.0);
+scene.add(ambient);
+function applyLevel() {
+  const L = LV();
+  scene.fog.color.set(L.fog[0]); scene.fog.density = L.fog[1]; scene.background.set(L.bg);
+  ambient.color.set(L.ambient[0]); ambient.intensity = L.ambient[1];
+  for (const p of lightPool) p.color.set(L.lamp);
+}
+function startLevel(i) {
+  lvl = i; applyLevel();
+  generate((Math.random() * 1e9) | 0);
+  buildWorld(); applyLevel();
+  for (const s of stalkers) scene.remove(s.g);
+  stalkers = []; visited.clear(); breakersDone = 0; levelStart = seconds; flowT = 0; beatT = 0; fear = 0; hintCd = 0;
+  px = (startCell.x + 0.5) * CELL; pz = (startCell.y + 0.5) * CELL; pitch = 0;
+  nextSpawn = seconds + LV().stalkerFirst[mode === "hard" ? 1 : 0];
+  yaw = Math.atan2(-(exitCell.x - startCell.x), -(exitCell.y - startCell.y));
+  postUniforms.fade.value = 1; finishing = 0;
+  if (i > 0) flashlight.visible = true;
+  updateHud();
+  say(LV().intro[mode === "hard" ? 1 : 0], 9);
+}
 function reset(m) {
   mode = m;
-  generate((Math.random() * 1e9) | 0);
-  buildWorld();
-  for (const s of stalkers) scene.remove(s.g);
-  stalkers = [];
-  px = (startCell.x + 0.5) * CELL; pz = (startCell.y + 0.5) * CELL; yaw = 0; pitch = 0;
-  seconds = 0; stamina = 100; bobT = 0; notesRead = 0; roomsSeen = 0; score = 0; fear = 0; flick = 0; msgT = 0; finishing = 0; flowT = 0; beatT = 0;
-  nextSpawn = m === "hard" ? 12 : 25; visited.clear();
-  // face the way out of the first room: toward the nearest open neighbour that leads somewhere
-  yaw = Math.atan2(-(exitCell.x - startCell.x), -(exitCell.y - startCell.y));
-  alive = true; postUniforms.fade.value = 1;
-  updateHud();
-  say(m === "hard" ? "LEVEL 0. You noclipped out of reality. Find the green light. There is more than one of them." : "LEVEL 0. You noclipped out of reality. Find the green light.", 8);
+  seconds = 0; stamina = 100; bobT = 0; notesRead = 0; roomsSeen = 0; score = 0; msgT = 0; bonus = 0; alive = true;
+  flashlight.visible = false;
+  startLevel(0);
+}
+const exitPowered = () => !LV().breakers || breakersDone >= LV().breakers;
+function levelBonus() { return 3000 + Math.max(0, Math.floor(2000 - (seconds - levelStart) * 5)); }
+function useKey() {
+  if (!alive || finishing) return;
+  for (const bk of breakersList) if (!bk.done && Math.hypot(bk.x * CELL - px, bk.y * CELL - pz) < 2.0) {
+    bk.done = true; breakersDone++; bk.mesh.material.color.set(0x30ff7a); bk.light.color.set(0x30ff7a); thud(0.1, 400);
+    if (exitPowered()) { exitFrameMat.color.set(0x1fff6a); exitLight.color.set(0x30ff80); say("The breaker slams home. Far away, a door lights up green. Find it.", 7); }
+    else say(`Breaker ${breakersDone} of ${LV().breakers} on. The lights flicker.`, 4);
+    flick = 0.5; updateHud(); return;
+  }
 }
 
 function spawnStalker() {
@@ -349,7 +443,7 @@ function win() {
   finishing = 2.5; say("You step through the green door. The humming stops.", 5);
 }
 function finish(won) {
-  const total = Math.floor(seconds * 5) + roomsSeen * 40 + notesRead * 100 + (won ? 3000 + Math.max(0, Math.floor(2000 - seconds * 5)) : 0);
+  const total = Math.floor(seconds * 5) + roomsSeen * 40 + notesRead * 100 + bonus;
   const isBest = total > (best[mode] || 0);
   if (isBest) { best[mode] = total; try { localStorage.setItem("backrooms-best", JSON.stringify(best)); } catch { /* ok */ } }
   setTimeout(() => {
@@ -357,12 +451,13 @@ function finish(won) {
     shell.end({
       score: total, seconds: Math.max(2, Math.round(seconds * 10) / 10),
       title: won ? "You got out" : "It caught you",
-      detail: `${won ? "You found the exit in " + fmt(seconds) + "." : "You lasted " + fmt(seconds) + "."} Score ${total}: ${roomsSeen} rooms, ${notesRead}/4 notes.`,
+      detail: `${won ? "You escaped both levels in " + fmt(seconds) + "." : "You lasted " + fmt(seconds) + " and reached " + LV().name.toLowerCase() + "."} Score ${total}: ${roomsSeen} rooms, ${notesRead}/${NOTES_0.length + NOTES_1.length} notes.`,
     });
   }, won ? 800 : 1400);
 }
 function updateHud() {
-  $("time").textContent = fmt(seconds); $("stam").textContent = Math.round(stamina); $("notes").textContent = `${notesRead}/4`;
+  $("time").textContent = fmt(seconds); $("stam").textContent = Math.round(stamina); $("notes").textContent = `${notesRead}/${NOTES_0.length + NOTES_1.length}`;
+  $("obj").textContent = !exitPowered() ? `${LV().name}: flip the breakers (${breakersDone}/${LV().breakers}), then find the exit` : `${LV().name}: find the green exit`;
 }
 
 // ---------------------------------------------------------------- per-frame update
@@ -388,13 +483,15 @@ function step(dt) {
     // notes
     notesList.forEach((nt, i) => { if (!nt.read && Math.hypot(nt.x * CELL - px, nt.y * CELL - pz) < 1.7) { nt.read = true; notesRead++; noteMeshes[i].visible = false; say("A note, scrawled in marker: " + nt.text, 7); thud(0.05, 1200); } });
     // the exit
-    if (Math.hypot(exitMesh.position.x - px, exitMesh.position.z - pz) < 1.6) win();
+    if (Math.hypot(exitMesh.position.x - px, exitMesh.position.z - pz) < 1.6) { if (exitPowered()) win(); else if (hintCd <= 0) { say("The door is dead. It needs power: flip the breakers first.", 4); hintCd = 5; } }
+    hintCd -= dt;
+    for (const bk of breakersList) if (!bk.done && msgT <= 0 && Math.hypot(bk.x * CELL - px, bk.y * CELL - pz) < 2.0) { $("banner").textContent = "E: flip the breaker"; }
     // the hum swells the closer you are to the exit
     if (hum) { const d = Math.hypot(exitMesh.position.x - px, exitMesh.position.z - pz); hum.exitG.gain.value = clamp(1.4 - d / 30, 0, 1.2); }
   }
-  if (finishing) { finishing -= dt; postUniforms.fade.value = clamp(finishing / 1.2, 0, 1); if (finishing <= 0) { finishing = 0; alive = false; finish(true); } }
+  if (finishing) { finishing -= dt; postUniforms.fade.value = clamp(finishing / 1.2, 0, 1); if (finishing <= 0) { finishing = 0; bonus += levelBonus(); if (lvl < LEVELS.length - 1) startLevel(lvl + 1); else { alive = false; finish(true); } } }
   // stalkers
-  if (alive && stalkers.length < (mode === "hard" ? 3 : 2) && seconds >= nextSpawn) { spawnStalker(); nextSpawn = seconds + (mode === "hard" ? 40 : 70); }
+  if (alive && stalkers.length < LV().maxStalkers[mode === "hard" ? 1 : 0] && seconds >= nextSpawn) { spawnStalker(); nextSpawn = seconds + LV().stalkerGap[mode === "hard" ? 1 : 0]; }
   flowT -= dt;
   if (flowT <= 0 && stalkers.length) { flowT = 0.4; flowFrom(Math.floor(px / CELL), Math.floor(pz / CELL)); }
   let nearest = 99;
@@ -405,7 +502,7 @@ function step(dt) {
     const inView = (-dx * fwx - dz * fwz) / d > 0.4 && d < 40 && los(px, pz, s.x, s.z); // (dx,dz) points from it to you
     s.frozen = inView && alive;
     if (alive && !s.frozen) {
-      const speed = (mode === "hard" ? 4.1 : 3.4) + Math.min(1.2, seconds / 200);
+      const speed = LV().speed[mode === "hard" ? 1 : 0] + Math.min(1.2, (seconds - levelStart) / 200);
       let tx = dx / d, tz = dz / d;
       if (!los(s.x, s.z, px, pz)) { // follow the maze toward the player
         const cx = Math.floor(s.x / CELL), cy = Math.floor(s.z / CELL), here = dist[cy * N + cx];
@@ -432,11 +529,10 @@ function step(dt) {
 
 // ---------------------------------------------------------------- drawing
 const clock = new THREE.Clock();
-const flashlight = new THREE.SpotLight(0xfff2cc, 26, 24, 0.45, 0.6, 1.4);
+const flashlight = new THREE.SpotLight(0xfff2cc, 45, 28, 0.6, 0.6, 1.3);
 flashlight.position.set(0.1, -0.1, 0); flashlight.target.position.set(0, 0, -5);
 camera.add(flashlight, flashlight.target);
 flashlight.visible = false;
-scene.add(new THREE.AmbientLight(0x8a7a40, 2.0));
 
 function draw() {
   const t = clock.getElapsedTime();
@@ -451,7 +547,7 @@ function draw() {
     p.intensity = 11 * lf * lightK;
   });
   for (let i = near.length; i < lightPool.length; i++) lightPool[i].intensity = 0;
-  panelMat.color.setRGB(1, 0.96, 0.77).multiplyScalar(0.55 + 0.45 * lightK);
+  panelMat.color.setRGB(...LV().panel).multiplyScalar(0.55 + 0.45 * lightK);
   if (exitLight) exitLight.intensity = 7 + Math.sin(t * 3) * 2;
   postUniforms.time.value = t; postUniforms.fear.value = Math.max(fear, finishing ? 0 : 0); postUniforms.lights.value = lightK < 1 ? 0.8 : 1;
   renderer.setRenderTarget(rt); renderer.render(scene, camera);
@@ -475,6 +571,7 @@ addEventListener("keydown", (e) => {
   if (shell.state !== "playing") return;
   const k = KEYS[e.code];
   if (k) { e.preventDefault(); held[k] = true; return; }
+  if (e.code === "KeyE" && !e.repeat) { useKey(); return; }
   if (e.code === "KeyF" && !e.repeat) { flashlight.visible = !flashlight.visible; thud(0.03, 1500); }
 });
 addEventListener("keyup", (e) => { const k = KEYS[e.code]; if (k) held[k] = false; });
@@ -498,17 +595,17 @@ canvas.addEventListener("pointermove", (e) => {
   touchLook = { x: e.clientX, y: e.clientY };
 });
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-bindTouch(held);
+bindTouch(held, (k) => { if (k === "use") useKey(); });
 
 // first frame behind the menu
-generate(2026); buildWorld();
+generate(2026); buildWorld(); applyLevel();
 px = (startCell.x + 0.5) * CELL; pz = (startCell.y + 0.5) * CELL; yaw = Math.atan2(-(exitCell.x - startCell.x), -(exitCell.y - startCell.y)); pitch = 0; bobT = 0; fear = 0; flick = 0; seconds = 0; stamina = 100; notesRead = 0; roomsSeen = 0;
 draw();
 
 if (new URLSearchParams(location.search).has("dev")) {
   window.backrooms = {
     held, step, draw, spawnStalker, THREE, scene, camera,
-    state: () => ({ px, pz, yaw, alive, seconds, stamina, fear, notesRead, roomsSeen, finishing, rooms: rooms.length, stalkers: stalkers.length, start: startCell, exit: exitCell, cells: grid.flat().filter((c) => !c).length }),
+    goLevel: (i) => startLevel(i), breakers: () => breakersList, state: () => ({ lvl, breakersDone, exitPowered: exitPowered(), bonus, px, pz, yaw, alive, seconds, stamina, fear, notesRead, roomsSeen, finishing, rooms: rooms.length, stalkers: stalkers.length, start: startCell, exit: exitCell, cells: grid.flat().filter((c) => !c).length }),
     stalkers: () => stalkers, notes: () => notesList, cell: () => CELL, grid: () => grid, dist: () => dist,
     tp(x, y, ang) { px = x * CELL; pz = y * CELL; if (ang !== undefined) yaw = ang; }, look(y, p = 0) { yaw = y; pitch = p; },
     god() { die = () => {}; },

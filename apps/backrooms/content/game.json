@@ -1,14 +1,14 @@
 {
   "slug": "backrooms",
-  "name": "Backrooms: Level 0",
-  "tagline": "Endless yellow rooms, buzzing lights and something that only moves when you look away. Find the green exit.",
+  "name": "Backrooms",
+  "tagline": "Two levels of endless rooms, dead lights and something that only moves when you look away. Find the exit.",
   "order": "desc",
   "modes": [
     "normal",
     "hard"
   ],
   "max_rate": 60,
-  "slack": 6500,
+  "slack": 14000,
   "min_seconds": 5,
   "max_seconds": 7200
 }
