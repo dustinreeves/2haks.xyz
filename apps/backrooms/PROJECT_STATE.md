@@ -37,3 +37,10 @@
 - Escaping Level 0 moves straight to Level 1 and keeps the clock; each level escape adds a bonus. Escaping Level 1 ends the run.
 - Score limits in `content/game.json` raised (slack 14000) because two escape bonuses can reach about 10,000 early.
 - Tested through `/?dev` (window.backrooms.goLevel(1)): connectivity of exit and breakers, dead door, breaker flipping, level change, final score. Not hand-played with a real mouse yet.
+
+## Level 2: The Pool Rooms (added 2026-11-30)
+- Third level in `LEVELS` (game.js): canvas-painted white/teal tiles, shallow reflective water floor (map offset slowly scrolls), aqua fog, cool lamps.
+- Same switch mechanic as Level 1 but 4 valves (`sw: ["valve","valves"]`); exit stays red until all are turned (E key).
+- Faster stalkers (speed 4.3 to 5.1, up to 4 normal / 5 hard). 12 notes in total (NOTES_TOTAL).
+- game.json slack raised 14000 -> 22000 for three-level scores; API restarted (it reads the config once at start).
+- Not hand-played: tested through the ?dev hooks (connectivity over 25 generated layouts per level, door gating, hand-offs, final score).

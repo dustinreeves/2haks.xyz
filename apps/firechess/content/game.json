@@ -1,0 +1,15 @@
+{
+  "slug": "firechess",
+  "name": "Fire Chess",
+  "tagline": "Play real chess against the computer. Checkmate it to win, and take its pieces for bonus points.",
+  "order": "desc",
+  "modes": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "max_rate": 5,
+  "slack": 5000,
+  "min_seconds": 4,
+  "max_seconds": 14400
+}

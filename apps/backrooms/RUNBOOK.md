@@ -2,7 +2,7 @@
 
 **URL:** https://backrooms.2haks.xyz
 **Folder:** `/opt/apps/backrooms` (a Git repo on the server)
-**What it does:** Two levels of endless rooms, dead lights and something that only moves when you look away. Find the exit. Scores go on a leaderboard (highest score wins).
+**What it does:** Three levels of endless rooms, dead lights, warm water and something that only moves when you look away. Find the exit. Scores go on a leaderboard (highest score wins).
 
 ## How it fits together
 

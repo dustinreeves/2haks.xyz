@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""firechess: command line for Fire Chess (standard library only).
+
+  firechess info                  what the game is and its modes
+  firechess leaderboard [-m MODE] top scores
+  firechess validate              check content/game.json
+"""
+
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+API = os.environ.get("FIRECHESS_API", "https://firechess.2haks.xyz").rstrip("/")
+GAME_FILE = Path(os.environ.get("FIRECHESS_GAME", Path(__file__).resolve().parent.parent / "content" / "game.json"))
+REQUIRED = {"slug", "name", "order", "modes", "max_rate", "min_seconds", "max_seconds"}
+
+
+def get(path):
+    try:
+        with urllib.request.urlopen(f"{API}/api{path}", timeout=10) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"The server said no ({e.code}): {e.read().decode(errors='replace')[:200]}")
+    except (urllib.error.URLError, TimeoutError) as e:
+        sys.exit(f"Cannot reach {API}: {e}")
+
+
+def fmt(order, value):
+    if order == "asc":
+        m, s = divmod(value, 60)
+        return f"{int(m)}:{s:05.2f}"
+    return f"{round(value):,}"
+
+
+def cmd_info(_):
+    d = get("/info")
+    print(f"{d['name']} ({d['slug']})")
+    if d.get("tagline"):
+        print(d["tagline"])
+    print("Modes:", ", ".join(d["modes"]))
+    print("Best score is the", "fastest time" if d["order"] == "asc" else "highest score")
+
+
+def cmd_leaderboard(a):
+    q = f"?mode={a.mode}" if a.mode else ""
+    d = get(f"/leaderboard{q}")
+    if not d["leaderboard"]:
+        print("Nobody yet. Be the first!")
+    for i, r in enumerate(d["leaderboard"], 1):
+        print(f"{i:>2}. {r['name']:<12} {fmt(d['order'], r['score']):>10}  {r['mode']}")
+
+
+def cmd_validate(_):
+    try:
+        d = json.loads(GAME_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        sys.exit(f"BAD: {e}")
+    problems = [f"missing {k}" for k in sorted(REQUIRED - d.keys())]
+    if d.get("order") not in ("asc", "desc"):
+        problems.append('"order" must be "asc" or "desc"')
+    if problems:
+        sys.exit("BAD: " + "; ".join(problems))
+    print(f"OK: {d['name']} with {len(d['modes'])} mode(s)")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="firechess", description="Fire Chess command line")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("info").set_defaults(fn=cmd_info)
+    lb = sub.add_parser("leaderboard")
+    lb.add_argument("-m", "--mode")
+    lb.set_defaults(fn=cmd_leaderboard)
+    sub.add_parser("validate").set_defaults(fn=cmd_validate)
+    a = p.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

@@ -13,11 +13,12 @@ because the next sync will overwrite your changes.
 <!-- apps:start -->
 | App | Live at | By | What it is | Last commit |
 |---|---|---|---|---|
-| [backrooms](apps/backrooms/) | not listed yet | Tripp | No showcase card yet. | `812f1b0` 2026-11-29, Tripp: Shorten showcase card description |
+| [backrooms](apps/backrooms/) | not listed yet | Tripp | No showcase card yet. | `0b97f75` 2026-11-30, Tripp: Add Level 2: The Pool Rooms |
 | [Boss Builder](apps/bossbuilder/) | [bossbuilder.2haks.xyz](https://bossbuilder.2haks.xyz) | Co-authored | A 2D platformer where you play the boss! Build a trap-filled level, then stop the horde of AI heroes racing for the flag and earn golden coins for new traps, bosses and upgrades. | `9945c81` 2026-10-01, Tripp: Explain squish recovery in help |
 | [Chemo Crew Quiz](apps/chemoquiz/) | [chemoquiz.2haks.xyz](https://chemoquiz.2haks.xyz) | Dustin | A chemotherapy quiz made for Courtney's nurse friends: Diedra, Jessica, Jennifer, Austina, Jody, Lisa, Laura, Wendy and Elizabeth. Pick your name, answer 12 random questions (extravasations, nadirs, antidotes, hazardous-drug safety), and learn something from every explanation. | `2717f4a` 2026-10-01, Dustin Reeves: Add Chemo Crew Quiz for Courtney's nurse friends |
 | [fireasteroids](apps/fireasteroids/) | not listed yet | Tripp | No showcase card yet. | `b0d6d94` 2026-11-29, Tripp: Mark deployed |
 | [firebreakout](apps/firebreakout/) | not listed yet | Tripp | No showcase card yet. | `ca00cae` 2026-11-29, Tripp: Mark deployed |
+| [firechess](apps/firechess/) | not listed yet | Tripp | No showcase card yet. | `71eda11` 2026-11-30, Tripp: Initial firechess |
 | [firedodge](apps/firedodge/) | not listed yet | Tripp | No showcase card yet. | `7117bae` 2026-11-29, Tripp: Mark deployed |
 | [fireember](apps/fireember/) | not listed yet | Tripp | No showcase card yet. | `353f55f` 2026-11-29, Tripp: Poly Haven textures and animated Quaternius monster models |
 | [fireflappy](apps/fireflappy/) | not listed yet | Tripp | No showcase card yet. | `86e024b` 2026-11-29, Tripp: Mark deployed |

@@ -1,4 +1,4 @@
-// Backrooms: Level 0. A procedurally generated maze of yellow rooms. Find the green EXIT light.
+// Backrooms: three levels. A procedurally generated maze of yellow rooms, concrete halls and a pool. Find the green EXIT light.
 // Something is in here with you: it only moves when you are not looking at it.
 // three.js (MIT, vendored). Every texture is painted in code, nothing is downloaded. Custom GLSL shaders below.
 import * as THREE from "./three.module.min.js";
@@ -162,6 +162,39 @@ const concWallMat = new THREE.MeshStandardMaterial({ map: concWallTex, bumpMap: 
 const concFloorMat = new THREE.MeshStandardMaterial({ map: concFloorTex, bumpMap: concFloorTex, bumpScale: 1.4, roughness: 0.85, metalness: 0.05 });
 const concCeilMat = new THREE.MeshStandardMaterial({ map: concCeilTex, roughness: 0.95, metalness: 0 });
 
+// Level 2 is the Pool Rooms: white and teal tiles, a thin film of water on the floor, light that ripples
+const poolWallTex = canvasTex(512, (g, s) => {
+  const r = rand(31);
+  g.fillStyle = "#dfeeea"; g.fillRect(0, 0, s, s);
+  const t = s / 8;
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
+    const v = r() * 18; g.fillStyle = `rgba(${200 + v},${232 + v * 0.5},${226 + v * 0.5},0.9)`; g.fillRect(i * t + 2, j * t + 2, t - 4, t - 4);
+    if (r() < 0.12) { g.fillStyle = "rgba(60,170,170,0.18)"; g.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); }
+  }
+  g.strokeStyle = "rgba(90,120,120,0.7)"; g.lineWidth = 3;
+  for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(0, k * t); g.lineTo(s, k * t); g.moveTo(k * t, 0); g.lineTo(k * t, s); g.stroke(); }
+  g.fillStyle = "rgba(20,120,130,0.55)"; g.fillRect(0, s - t * 1.5, s, t * 0.4); // the waterline stripe
+  stains(g, 12, s, r, "40,90,90"); streaks(g, r, s);
+});
+const poolFloorTex = canvasTex(256, (g, s) => {
+  const r = rand(33);
+  g.fillStyle = "#5fb7c0"; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 9000; i++) { const v = r(); g.fillStyle = `rgba(${v < 0.5 ? "20,90,110" : "190,255,250"},${(r() * 0.12).toFixed(3)})`; g.fillRect(r() * s, r() * s, 3, 3); }
+  g.strokeStyle = "rgba(235,255,255,0.35)"; g.lineWidth = 2; // caustic ripples
+  for (let k = 0; k < 14; k++) { g.beginPath(); const y0 = r() * s; g.moveTo(0, y0); for (let x = 0; x <= s; x += 16) g.lineTo(x, y0 + Math.sin(x * 0.07 + k) * 7); g.stroke(); }
+  g.strokeStyle = "rgba(20,70,80,0.55)"; g.lineWidth = 3; g.strokeRect(0, 0, s, s); g.beginPath(); g.moveTo(s / 2, 0); g.lineTo(s / 2, s); g.moveTo(0, s / 2); g.lineTo(s, s / 2); g.stroke();
+});
+const poolCeilTex = canvasTex(256, (g, s) => {
+  const r = rand(35);
+  g.fillStyle = "#e6f2ef"; g.fillRect(0, 0, s, s);
+  g.strokeStyle = "rgba(80,120,120,0.5)"; g.lineWidth = 3; g.strokeRect(0, 0, s, s);
+  for (let i = 0; i < 1200; i++) { g.fillStyle = `rgba(60,110,110,${(r() * 0.2).toFixed(2)})`; g.fillRect(r() * s, r() * s, 2, 2); }
+  stains(g, 6, s, r, "50,110,110");
+});
+const poolWallMat = new THREE.MeshStandardMaterial({ map: poolWallTex, bumpMap: poolWallTex, bumpScale: 0.4, roughness: 0.35, metalness: 0 });
+const poolFloorMat = new THREE.MeshStandardMaterial({ map: poolFloorTex, bumpMap: poolFloorTex, bumpScale: 1.2, roughness: 0.14, metalness: 0.05 });
+const poolCeilMat = new THREE.MeshStandardMaterial({ map: poolCeilTex, roughness: 0.6, metalness: 0 });
+
 const NOTES_0 = [
   "DON'T LOOK AWAY. IT ONLY MOVES WHEN YOU DO.", "THE HUM GETS LOUDER NEAR THE EXIT. FOLLOW IT.",
   "I WALKED 200 ROOMS. THEY ALL LOOK THE SAME. THEY ARE NOT THE SAME.", "THE EXIT IS GREEN. IT IS THE ONLY GREEN THING HERE.",
@@ -170,14 +203,22 @@ const NOTES_1 = [
   "LEVEL 1. COLD. THE LIGHTS DIED HERE. KEEP THE FLASHLIGHT ON (F).", "THE DOOR IS DEAD WITHOUT POWER. THREE BREAKERS, BLUE LIGHTS. FLIP ALL THREE.",
   "THERE ARE MORE OF THEM DOWN HERE. THEY ARE FASTER. DO NOT RUN OUT OF BREATH.", "IF YOU FIND THIS: THE EXIT IS NOT THE END. IT IS JUST ANOTHER DOOR.",
 ];
+const NOTES_2 = [
+  "LEVEL 2. THE WATER IS WARM. DON'T DRINK IT. DON'T STOP MOVING.", "FOUR VALVES. THE POOL HAS TO DRAIN BEFORE THE DOOR WILL OPEN. BLUE LIGHTS AGAIN.",
+  "THEY SWIM. I HEARD THEM IN THE WATER BEHIND ME. THEY ARE EVEN FASTER NOW.", "ONE MORE DOOR. I THINK THAT IS ALL OF IT. I THINK. GO.",
+];
+const NOTES_TOTAL = NOTES_0.length + NOTES_1.length + NOTES_2.length;
 // The levels: textures, mood, how rooms are generated, and how nasty the stalkers are ([normal, hard])
 const LEVELS = [
   { name: "LEVEL 0", wall: wallMat, floor: floorMat, ceil: ceilMat, panel: [1, 0.96, 0.77], lamp: 0xfff0b8, fog: [0x2a2410, 0.032], ambient: [0x8a7a40, 2.0], bg: 0x1a1608,
     gen: { rooms: 20, wMin: 4, wMax: 11, pillar: 0.55, spacing: 3 }, dead: 0.1, stalkerFirst: [25, 12], stalkerGap: [70, 40], maxStalkers: [2, 3], speed: [3.4, 4.1], breakers: 0, notes: NOTES_0,
     intro: ["LEVEL 0. You noclipped out of reality. Find the green light.", "LEVEL 0. You noclipped out of reality. Find the green light. There is more than one of them."] },
   { name: "LEVEL 1", wall: concWallMat, floor: concFloorMat, ceil: concCeilMat, panel: [0.78, 0.88, 1], lamp: 0xc8dcff, fog: [0x080a0e, 0.05], ambient: [0x4a5470, 2.0], bg: 0x05070a,
-    gen: { rooms: 14, wMin: 7, wMax: 15, pillar: 0.92, spacing: 4 }, dead: 0.45, stalkerFirst: [14, 8], stalkerGap: [45, 28], maxStalkers: [3, 4], speed: [3.9, 4.7], breakers: 3, notes: NOTES_1,
+    gen: { rooms: 14, wMin: 7, wMax: 15, pillar: 0.92, spacing: 4 }, dead: 0.45, stalkerFirst: [14, 8], stalkerGap: [45, 28], maxStalkers: [3, 4], speed: [3.9, 4.7], breakers: 3, sw: ["breaker", "breakers"], notes: NOTES_1,
     intro: ["LEVEL 1. The yellow is gone. Cold concrete, dead lights. The exit door has no power: find three breakers.", "LEVEL 1. Cold concrete, dead lights, and they are faster. Flip three breakers to power the exit."] },
+  { name: "LEVEL 2", wall: poolWallMat, floor: poolFloorMat, ceil: poolCeilMat, panel: [0.85, 1, 1], lamp: 0xd8fff8, fog: [0x1a4a52, 0.03], ambient: [0x78b4bc, 2.2], bg: 0x0c2428, water: true,
+    gen: { rooms: 15, wMin: 6, wMax: 11, pillar: 0.8, spacing: 4 }, dead: 0.15, stalkerFirst: [12, 7], stalkerGap: [38, 24], maxStalkers: [4, 5], speed: [4.3, 5.1], breakers: 4, sw: ["valve", "valves"], notes: NOTES_2,
+    intro: ["LEVEL 2. The Pool Rooms. White tile, warm water, no end. Four valves must be turned to open the exit.", "LEVEL 2. The Pool Rooms. Warm water, and they are fast. Turn four valves to open the exit."] },
 ];
 let lvl = 0;
 const LV = () => LEVELS[lvl];
@@ -192,7 +233,7 @@ function generate(seed) {
   const R = rand(seed), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
   const g = Array.from({ length: N }, () => new Uint8Array(N).fill(1)); // 1 = wall
   rooms = [];
-  for (let tries = 0; tries < 200 && rooms.length < L.gen.rooms; tries++) {
+  for (let tries = 0; tries < 900 && rooms.length < L.gen.rooms; tries++) {
     const w = ri(L.gen.wMin, L.gen.wMax), h = ri(L.gen.wMin, L.gen.wMax), x = ri(2, N - w - 3), y = ri(2, N - h - 3);
     if (rooms.some((o) => x < o.x + o.w + 2 && x + w + 2 > o.x && y < o.y + o.h + 2 && y + h + 2 > o.y)) continue;
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = 0;
@@ -233,7 +274,11 @@ function generate(seed) {
   breakersList = [];
   if (L.breakers) {
     const far = rooms.filter((r) => r !== rooms[0] && !(r.cx === exitCell.x && r.cy === exitCell.y)).sort((a, b) => dist[b.cy * N + b.cx] - dist[a.cy * N + a.cx]).slice(0, Math.max(L.breakers + 2, 5));
-    for (let i = 0; i < L.breakers && far.length; i++) { const rm = far.splice(ri(0, far.length - 1), 1)[0]; breakersList.push({ x: rm.x + 0.5, y: rm.y + 0.5 + (rm.h > 2 ? 0 : 0), done: false, mesh: null }); }
+    const spare = rooms.filter((r) => r !== rooms[0] && !(r.cx === exitCell.x && r.cy === exitCell.y));
+    for (let i = 0; i < L.breakers && spare.length; i++) { // a second one in the same room sits in its far corner
+      const rm = far.length ? far.splice(ri(0, far.length - 1), 1)[0] : spare[i % spare.length], second = !far.length && i >= spare.length;
+      breakersList.push({ x: rm.x + (second ? rm.w - 0.5 : 0.5), y: rm.y + (second ? rm.h - 0.5 : 0.5), done: false, mesh: null });
+    }
   }
 }
 
@@ -409,14 +454,14 @@ function reset(m) {
   flashlight.visible = false;
   startLevel(0);
 }
-const exitPowered = () => !LV().breakers || breakersDone >= LV().breakers;
+const exitPowered = () => !LV().breakers || breakersDone >= breakersList.length;
 function levelBonus() { return 3000 + Math.max(0, Math.floor(2000 - (seconds - levelStart) * 5)); }
 function useKey() {
   if (!alive || finishing) return;
   for (const bk of breakersList) if (!bk.done && Math.hypot(bk.x * CELL - px, bk.y * CELL - pz) < 2.0) {
     bk.done = true; breakersDone++; bk.mesh.material.color.set(0x30ff7a); bk.light.color.set(0x30ff7a); thud(0.1, 400);
-    if (exitPowered()) { exitFrameMat.color.set(0x1fff6a); exitLight.color.set(0x30ff80); say("The breaker slams home. Far away, a door lights up green. Find it.", 7); }
-    else say(`Breaker ${breakersDone} of ${LV().breakers} on. The lights flicker.`, 4);
+    if (exitPowered()) { exitFrameMat.color.set(0x1fff6a); exitLight.color.set(0x30ff80); say(`The ${LV().sw[0]} slams home. Far away, a door lights up green. Find it.`, 7); }
+    else say(`${LV().sw[0][0].toUpperCase() + LV().sw[0].slice(1)} ${breakersDone} of ${breakersList.length} done. The lights flicker.`, 4);
     flick = 0.5; updateHud(); return;
   }
 }
@@ -451,13 +496,13 @@ function finish(won) {
     shell.end({
       score: total, seconds: Math.max(2, Math.round(seconds * 10) / 10),
       title: won ? "You got out" : "It caught you",
-      detail: `${won ? "You escaped both levels in " + fmt(seconds) + "." : "You lasted " + fmt(seconds) + " and reached " + LV().name.toLowerCase() + "."} Score ${total}: ${roomsSeen} rooms, ${notesRead}/${NOTES_0.length + NOTES_1.length} notes.`,
+      detail: `${won ? "You escaped all three levels in " + fmt(seconds) + "." : "You lasted " + fmt(seconds) + " and reached " + LV().name.toLowerCase() + "."} Score ${total}: ${roomsSeen} rooms, ${notesRead}/${NOTES_TOTAL} notes.`,
     });
   }, won ? 800 : 1400);
 }
 function updateHud() {
-  $("time").textContent = fmt(seconds); $("stam").textContent = Math.round(stamina); $("notes").textContent = `${notesRead}/${NOTES_0.length + NOTES_1.length}`;
-  $("obj").textContent = !exitPowered() ? `${LV().name}: flip the breakers (${breakersDone}/${LV().breakers}), then find the exit` : `${LV().name}: find the green exit`;
+  $("time").textContent = fmt(seconds); $("stam").textContent = Math.round(stamina); $("notes").textContent = `${notesRead}/${NOTES_TOTAL}`;
+  $("obj").textContent = !exitPowered() ? `${LV().name}: flip the ${LV().sw[1]} (${breakersDone}/${breakersList.length}), then find the exit` : `${LV().name}: find the green exit`;
 }
 
 // ---------------------------------------------------------------- per-frame update
@@ -465,6 +510,7 @@ const lastPicked = [];
 function step(dt) {
   if (!alive && !finishing) return;
   seconds += dt; msgT -= dt; flick = Math.max(0, flick - dt);
+  if (LV().water) poolFloorTex.offset.set(seconds * 0.012, seconds * 0.007); // the water slowly drifts
   if (alive) {
     yaw += ((held.turnL ? 1 : 0) - (held.turnR ? 1 : 0)) * 2.0 * dt;
     const fw = (held.forward ? 1 : 0) - (held.back ? 1 : 0), st = (held.right ? 1 : 0) - (held.left ? 1 : 0);
@@ -483,9 +529,9 @@ function step(dt) {
     // notes
     notesList.forEach((nt, i) => { if (!nt.read && Math.hypot(nt.x * CELL - px, nt.y * CELL - pz) < 1.7) { nt.read = true; notesRead++; noteMeshes[i].visible = false; say("A note, scrawled in marker: " + nt.text, 7); thud(0.05, 1200); } });
     // the exit
-    if (Math.hypot(exitMesh.position.x - px, exitMesh.position.z - pz) < 1.6) { if (exitPowered()) win(); else if (hintCd <= 0) { say("The door is dead. It needs power: flip the breakers first.", 4); hintCd = 5; } }
+    if (Math.hypot(exitMesh.position.x - px, exitMesh.position.z - pz) < 1.6) { if (exitPowered()) win(); else if (hintCd <= 0) { say(`The door is dead. It needs power: flip the ${LV().sw[1]} first.`, 4); hintCd = 5; } }
     hintCd -= dt;
-    for (const bk of breakersList) if (!bk.done && msgT <= 0 && Math.hypot(bk.x * CELL - px, bk.y * CELL - pz) < 2.0) { $("banner").textContent = "E: flip the breaker"; }
+    for (const bk of breakersList) if (!bk.done && msgT <= 0 && Math.hypot(bk.x * CELL - px, bk.y * CELL - pz) < 2.0) { $("banner").textContent = "E: flip the " + LV().sw[0]; }
     // the hum swells the closer you are to the exit
     if (hum) { const d = Math.hypot(exitMesh.position.x - px, exitMesh.position.z - pz); hum.exitG.gain.value = clamp(1.4 - d / 30, 0, 1.2); }
   }

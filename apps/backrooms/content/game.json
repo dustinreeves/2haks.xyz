@@ -1,14 +1,14 @@
 {
   "slug": "backrooms",
   "name": "Backrooms",
-  "tagline": "Two levels of endless rooms, dead lights and something that only moves when you look away. Find the exit.",
+  "tagline": "Three levels of endless rooms, dead lights, warm water and something that only moves when you look away. Find the exit.",
   "order": "desc",
   "modes": [
     "normal",
     "hard"
   ],
   "max_rate": 60,
-  "slack": 14000,
+  "slack": 22000,
   "min_seconds": 5,
   "max_seconds": 7200
 }

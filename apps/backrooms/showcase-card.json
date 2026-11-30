@@ -3,7 +3,7 @@
   "name": "Backrooms",
   "launch_date": "2026-11-29",
   "url": "https://backrooms.2haks.xyz",
-  "description": "A first-person horror maze with two levels: yellow rooms and a cold concrete warehouse. Every run is a new random layout, with flickering lights, a camcorder screen shader and a tall black stalker that only moves when you look away. Find the exit.",
+  "description": "A first-person horror maze with three levels: yellow rooms, a cold concrete warehouse and the flooded Pool Rooms. Every run is a new random layout, with flickering lights, a camcorder screen shader and a tall black stalker that only moves when you look away. Find the exit.",
   "author": "Tripp",
   "examples": {
     "api": [

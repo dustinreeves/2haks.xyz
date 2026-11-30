@@ -1,0 +1,19 @@
+{
+  "slug": "firechess",
+  "name": "Fire Chess",
+  "launch_date": "2026-11-30",
+  "url": "https://firechess.2haks.xyz",
+  "description": "Real chess against the computer: every rule including castling, en passant and promotion. Pick easy, medium or hard, checkmate it to win, and score bonus points for captured pieces and speed.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://firechess.2haks.xyz/api/info",
+      "curl https://firechess.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "firechess info",
+      "firechess leaderboard",
+      "firechess validate"
+    ]
+  }
+}
