@@ -18,7 +18,7 @@ because the next sync will overwrite your changes.
 | [Chemo Crew Quiz](apps/chemoquiz/) | [chemoquiz.2haks.xyz](https://chemoquiz.2haks.xyz) | Dustin | A chemotherapy quiz made for Courtney's nurse friends: Diedra, Jessica, Jennifer, Austina, Jody, Lisa, Laura, Wendy and Elizabeth. Pick your name, answer 12 random questions (extravasations, nadirs, antidotes, hazardous-drug safety), and learn something from every explanation. | `2717f4a` 2026-10-01, Dustin Reeves: Add Chemo Crew Quiz for Courtney's nurse friends |
 | [fireasteroids](apps/fireasteroids/) | not listed yet | Tripp | No showcase card yet. | `b0d6d94` 2026-11-29, Tripp: Mark deployed |
 | [firebreakout](apps/firebreakout/) | not listed yet | Tripp | No showcase card yet. | `ca00cae` 2026-11-29, Tripp: Mark deployed |
-| [firechess](apps/firechess/) | not listed yet | Tripp | No showcase card yet. | `71eda11` 2026-11-30, Tripp: Initial firechess |
+| [firechess](apps/firechess/) | not listed yet | Tripp | No showcase card yet. | `09334d3` 2026-11-30, Tripp: Mark deployed |
 | [firedodge](apps/firedodge/) | not listed yet | Tripp | No showcase card yet. | `7117bae` 2026-11-29, Tripp: Mark deployed |
 | [fireember](apps/fireember/) | not listed yet | Tripp | No showcase card yet. | `353f55f` 2026-11-29, Tripp: Poly Haven textures and animated Quaternius monster models |
 | [fireflappy](apps/fireflappy/) | not listed yet | Tripp | No showcase card yet. | `86e024b` 2026-11-29, Tripp: Mark deployed |

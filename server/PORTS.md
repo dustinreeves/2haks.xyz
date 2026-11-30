@@ -47,3 +47,5 @@ Take the next free number, add a row here, and append (never replace) your block
 | 9802 | fireember | api | fireember.2haks.xyz/api/* |
 | 9901 | backrooms | web (nginx) | backrooms.2haks.xyz |
 | 9902 | backrooms | api | backrooms.2haks.xyz/api/* |
+| 10001 | firechess | web (nginx) | firechess.2haks.xyz |
+| 10002 | firechess | api | firechess.2haks.xyz/api/* |
