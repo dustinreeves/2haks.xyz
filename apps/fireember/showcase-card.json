@@ -1,0 +1,19 @@
+{
+  "slug": "fireember",
+  "name": "Ember: Dead Signal",
+  "launch_date": "2026-11-29",
+  "url": "https://fireember.2haks.xyz",
+  "description": "A 3D first-person shooter with a story. Explore one big connected research station, read the terminals, fight ash-skinned creatures and a boss, then shut down the reactor. Real photo textures and custom shaders, built with three.js.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://fireember.2haks.xyz/api/info",
+      "curl https://fireember.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "fireember info",
+      "fireember leaderboard",
+      "fireember validate"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "fireember",
+  "name": "Ember: Dead Signal",
+  "tagline": "A first-person shooter in one big connected facility. Read the logs, find the keycard, kill the Warden, shut down the reactor.",
+  "order": "desc",
+  "modes": [
+    "story",
+    "hard"
+  ],
+  "max_rate": 120,
+  "slack": 3500,
+  "min_seconds": 45,
+  "max_seconds": 14400
+}
