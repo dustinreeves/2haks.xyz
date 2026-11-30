@@ -2,7 +2,7 @@
 
 **URL:** https://fireember.2haks.xyz
 **Folder:** `/opt/apps/fireember` (a Git repo on the server)
-**What it does:** A first-person shooter in one big connected facility. Read the logs, find the keycard, kill the Warden, shut down the reactor. Scores go on a leaderboard (highest score wins).
+**What it does:** A first-person shooter with a story and two big connected maps: read the logs, find the keys, kill the Warden and the Ember Mother, and silence the signal. Scores go on a leaderboard (highest score wins).
 
 ## How it fits together
 

@@ -32,3 +32,9 @@
 - Known gaps: no minimap, no save game, sounds are simple synthesised ones, touch controls are basic.
 - Next ideas: more maps joined to this one (outdoor ridge, mine shafts), a rifle-grenade, real skeletal animations (needs approval before downloading), ambient music.
 - Score limits live in `content/game.json` (max_rate 120, slack 3500, min_seconds 45): raise them if you add more enemies or points.
+
+## Map 2 added (2026-11-29)
+- `web/public/ember-map2.js`: "The Deep Shafts" (old mine under the station). Reached by shutting down the reactor in map 1; the engine then loads the next map (`MAPS` in game.js).
+- New creatures: crawler (fast, small), brute (tanky), Ember Mother (final boss, spawns crawlers). Blue key and blue door.
+- Tested through `/?dev` (window.fireember.goMap(1)): every room reachable, nothing spawns in walls, key/door, boss fight, ending.
+- Score limits updated in `content/game.json` (slack 4000, min_seconds 10).

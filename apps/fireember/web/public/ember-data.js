@@ -121,3 +121,20 @@ export function zoneAt(cx, cy) {
   if (cx >= 30 && cy >= 37) return "core";
   return "other";
 }
+
+// Everything the engine needs to know about this map, in one object (see ember-map2.js for map 2).
+export const MAP1 = {
+  id: 1, buildMap, START, LIGHTS, PICKUPS, ENEMIES, TERMINALS, CONSOLE, REACTOR, zoneAt,
+  zones: STORY.zones, intro: STORY.intro, bossZone: "core", bossName: "the Warden",
+  keyName: "RED KEYCARD", keyHex: 0xff3a30, keyHint: "Take the red keycard to the red door south of Lab B.",
+  bossDownText: "THE WARDEN FALLS. The console in the south of the core can shut down the reactor.",
+  consoleText: "E: SHUT DOWN THE REACTOR",
+  outro: "The reactor goes dark. Then the floor of the core slides open: an old mine elevator rises. The signal was never coming from the reactor...",
+  objective({ zonesSeen, hasKey, bossAwake, bossDead, pct }) {
+    if (bossDead) return "Use the console to shut down the reactor (E).";
+    if (hasKey) return bossAwake ? `Defeat the Warden: ${pct}%` : "Take the red keycard to the red door south of Lab B.";
+    if (zonesSeen.labs) return "Find the red keycard in Lab B.";
+    if (zonesSeen.hall) return "Find the Cinder Labs, south of the hall.";
+    return "Read the terminal, then head east to the Reactor Hall.";
+  },
+};

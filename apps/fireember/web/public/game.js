@@ -3,7 +3,8 @@
 // Textures: CC0 photo scans from ambientCG.com. Creatures, guns and sounds are made in code.
 import * as THREE from "./three.module.min.js";
 import { $, createShell, createLoop, sfx, clamp, bindTouch } from "./common.js";
-import { W, H, CELL, WALL_H, buildMap, START, LIGHTS, PICKUPS, ENEMIES, TERMINALS, CONSOLE, REACTOR, STORY, zoneAt } from "./ember-data.js";
+import { W, H, CELL, WALL_H, MAP1 } from "./ember-data.js";
+import { MAP2 } from "./ember-map2.js";
 import * as SH from "./ember-shaders.js";
 
 const canvas = $("scene");
@@ -74,71 +75,14 @@ function surface(name, tint) {
 const WALL = { "#": ["Concrete034", 0xb0aaa4], B: ["Bricks059", 0xc8b4a8], M: ["PaintedMetal012", 0xb8b8c0], N: ["Metal038", 0xb0b4bc], T: ["Tiles074", 0xd0d4d8] };
 const FLOOR = { ".": ["Concrete034", 0x8a847e], ",": ["Metal038", 0x9a9aa2], ":": ["Tiles074", 0xa8acb0], ";": ["PaintedMetal012", 0x8c8c94] };
 
-// ---------------------------------------------------------------- world geometry
-const grid = buildMap();
-const doors = new Map(); // y*W+x -> door
-const buckets = new Map();
-function bucket(name, tint) {
-  const key = `${name}|${tint}`;
-  if (!buckets.has(key)) buckets.set(key, { name, tint, pos: [], nrm: [], uv: [], idx: [] });
-  return buckets.get(key);
-}
-function quad(b, a, bb, c, d, n, ur, vr) {
-  const base = b.pos.length / 3;
-  for (const p of [a, bb, c, d]) { b.pos.push(...p); b.nrm.push(...n); }
-  b.uv.push(0, 0, ur, 0, ur, vr, 0, vr);
-  b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-}
+// ---------------------------------------------------------------- world geometry (rebuilt for each map)
+const MAPS = [MAP1, MAP2];
+let def = MAPS[0], grid, doors, world, lamps = [], terminals = [], consoleObj, reactorMesh = null, reactorLight = null;
+const screenMats = [];
+const reactorU = { time: { value: 0 }, power: { value: 1 } };
 const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x].k !== "w";
 
-for (let y = 0; y < H; y++) {
-  for (let x = 0; x < W; x++) {
-    const cell = grid[y][x];
-    const x0 = x * CELL, x1 = x0 + CELL, z0 = y * CELL, z1 = z0 + CELL;
-    if (cell.k === "w") {
-      if (cell.mat === "none") continue;
-      const [name, tint] = WALL[cell.mat];
-      const b = bucket(name, tint), v = 1.6 * WALL_H / CELL;
-      if (open(x, y - 1)) quad(b, [x1, 0, z0], [x0, 0, z0], [x0, WALL_H, z0], [x1, WALL_H, z0], [0, 0, -1], 1.6, v);
-      if (open(x, y + 1)) quad(b, [x0, 0, z1], [x1, 0, z1], [x1, WALL_H, z1], [x0, WALL_H, z1], [0, 0, 1], 1.6, v);
-      if (open(x - 1, y)) quad(b, [x0, 0, z0], [x0, 0, z1], [x0, WALL_H, z1], [x0, WALL_H, z0], [-1, 0, 0], 1.6, v);
-      if (open(x + 1, y)) quad(b, [x1, 0, z1], [x1, 0, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [1, 0, 0], 1.6, v);
-    } else {
-      const [fname, ftint] = FLOOR[cell.floor || "."];
-      quad(bucket(fname, ftint), [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [0, 1, 0], 1.6, 1.6);
-      quad(bucket("Concrete034", 0x5a5652), [x0, WALL_H, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [x0, WALL_H, z1], [0, -1, 0], 1.6, 1.6);
-      if (cell.k === "d") {
-        const eastWest = open(x - 1, y) && open(x + 1, y); // passage runs east-west: the slab faces across it
-        const geo = new THREE.BoxGeometry(eastWest ? 0.35 : CELL, WALL_H, eastWest ? CELL : 0.35);
-        const mesh = new THREE.Mesh(geo, cell.kind === "R" ? surface("PaintedMetal012", 0xff3a30) : surface("Metal038", 0x9aa0a8));
-        mesh.position.set(x0 + CELL / 2, WALL_H / 2, z0 + CELL / 2);
-        scene.add(mesh);
-        doors.set(y * W + x, { x, y, kind: cell.kind, mesh, open: 0, baseY: WALL_H / 2 });
-      }
-    }
-  }
-}
-for (const b of buckets.values()) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(b.pos, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(b.nrm, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(b.uv, 2));
-  g.setIndex(b.idx);
-  scene.add(new THREE.Mesh(g, surface(b.name, b.tint)));
-}
-
-// lights and lamps
 scene.add(new THREE.HemisphereLight(0x8a80a8, 0x40281c, 2.6));
-const lamps = [];
-for (const L of LIGHTS) {
-  const p = new THREE.PointLight(L.c, L.i * 9, L.d * 0.8, 1.4);
-  p.position.set(L.x * CELL, WALL_H - 0.5, L.y * CELL);
-  scene.add(p);
-  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.35), new THREE.MeshBasicMaterial({ color: L.c }));
-  lamp.position.set(L.x * CELL, WALL_H - 0.08, L.y * CELL);
-  scene.add(lamp);
-  lamps.push({ p, base: L.i, phase: Math.random() * 10 });
-}
 const flashlight = new THREE.SpotLight(0xfff2dc, 140, 36, 0.55, 0.5, 1.3);
 flashlight.position.set(0.15, -0.1, 0);
 flashlight.target.position.set(0, 0, -5);
@@ -147,21 +91,8 @@ const muzzleLight = new THREE.PointLight(0xffa040, 0, 14, 2);
 camera.add(muzzleLight);
 muzzleLight.position.set(0.2, -0.1, -1);
 
-// the reactor column (shader)
-const reactorU = { time: { value: 0 }, power: { value: 1 } };
-const reactorMesh = new THREE.Mesh(
-  new THREE.CylinderGeometry(1.1, 1.25, WALL_H, 40, 1, true),
-  new THREE.ShaderMaterial({ uniforms: reactorU, vertexShader: SH.reactor.vertex, fragmentShader: SH.reactor.fragment, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-);
-reactorMesh.position.set((REACTOR.x + 0.5) * CELL, WALL_H / 2, (REACTOR.y + 0.5) * CELL);
-scene.add(reactorMesh);
-const reactorLight = new THREE.PointLight(0xff5a1a, 90, 30, 1.4);
-reactorLight.position.set(reactorMesh.position.x, 2, reactorMesh.position.z);
-scene.add(reactorLight);
-
 // terminals and the shutdown console
-const screenMats = [];
-function makeTerminal(def, big) {
+function makeTerminal(spot, big) {
   const g = new THREE.Group();
   const w = big ? 2.4 : 0.8, h = big ? 1.5 : 1.3;
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.5), new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.5, metalness: 0.6 }));
@@ -171,14 +102,92 @@ function makeTerminal(def, big) {
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.82, h * 0.5), mat);
   scr.position.set(0, h * 0.62, 0.26);
   g.add(body, scr);
-  g.position.set(def.x * CELL, 0, def.y * CELL);
-  if (def.face === -1) g.rotation.y = Math.PI;
-  scene.add(g);
+  g.position.set(spot.x * CELL, 0, spot.y * CELL);
+  if (spot.face === -1) g.rotation.y = Math.PI;
+  world.add(g);
   screenMats.push(u);
   return u;
 }
-const terminals = TERMINALS.map((t) => ({ ...t, u: makeTerminal(t, false), read: false }));
-const consoleObj = { ...CONSOLE, u: makeTerminal(CONSOLE, true) };
+
+function buildWorld(d) {
+  if (world) { scene.remove(world); world.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  def = d; world = new THREE.Group(); scene.add(world);
+  screenMats.length = 0; grid = d.buildMap(); doors = new Map();
+  const buckets = new Map();
+  const bucket = (name, tint) => {
+    const key = `${name}|${tint}`;
+    if (!buckets.has(key)) buckets.set(key, { name, tint, pos: [], nrm: [], uv: [], idx: [] });
+    return buckets.get(key);
+  };
+  const quad = (b, a, bb, c, dd, n, ur, vr) => {
+    const base = b.pos.length / 3;
+    for (const p of [a, bb, c, dd]) { b.pos.push(...p); b.nrm.push(...n); }
+    b.uv.push(0, 0, ur, 0, ur, vr, 0, vr);
+    b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const cell = grid[y][x];
+      const x0 = x * CELL, x1 = x0 + CELL, z0 = y * CELL, z1 = z0 + CELL;
+      if (cell.k === "w") {
+        if (cell.mat === "none") continue;
+        const [name, tint] = WALL[cell.mat];
+        const b = bucket(name, tint), v = 1.6 * WALL_H / CELL;
+        if (open(x, y - 1)) quad(b, [x1, 0, z0], [x0, 0, z0], [x0, WALL_H, z0], [x1, WALL_H, z0], [0, 0, -1], 1.6, v);
+        if (open(x, y + 1)) quad(b, [x0, 0, z1], [x1, 0, z1], [x1, WALL_H, z1], [x0, WALL_H, z1], [0, 0, 1], 1.6, v);
+        if (open(x - 1, y)) quad(b, [x0, 0, z0], [x0, 0, z1], [x0, WALL_H, z1], [x0, WALL_H, z0], [-1, 0, 0], 1.6, v);
+        if (open(x + 1, y)) quad(b, [x1, 0, z1], [x1, 0, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [1, 0, 0], 1.6, v);
+      } else {
+        const [fname, ftint] = FLOOR[cell.floor || "."];
+        quad(bucket(fname, ftint), [x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0], [0, 1, 0], 1.6, 1.6);
+        quad(bucket("Concrete034", 0x5a5652), [x0, WALL_H, z0], [x1, WALL_H, z0], [x1, WALL_H, z1], [x0, WALL_H, z1], [0, -1, 0], 1.6, 1.6);
+        if (cell.k === "d") {
+          const eastWest = open(x - 1, y) && open(x + 1, y); // passage runs east-west: the slab faces across it
+          const geo = new THREE.BoxGeometry(eastWest ? 0.35 : CELL, WALL_H, eastWest ? CELL : 0.35);
+          const mesh = new THREE.Mesh(geo, cell.kind === "R" ? surface("PaintedMetal012", d.keyHex) : surface("Metal038", 0x9aa0a8));
+          mesh.position.set(x0 + CELL / 2, WALL_H / 2, z0 + CELL / 2);
+          world.add(mesh);
+          doors.set(y * W + x, { x, y, kind: cell.kind, mesh, open: 0, baseY: WALL_H / 2 });
+        }
+      }
+    }
+  }
+  for (const b of buckets.values()) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(b.pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(b.nrm, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(b.uv, 2));
+    g.setIndex(b.idx);
+    world.add(new THREE.Mesh(g, surface(b.name, b.tint)));
+  }
+
+  // lights and lamps
+  lamps = [];
+  for (const L of d.LIGHTS) {
+    const p = new THREE.PointLight(L.c, L.i * 9, L.d * 0.8, 1.4);
+    p.position.set(L.x * CELL, WALL_H - 0.5, L.y * CELL);
+    world.add(p);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.35), new THREE.MeshBasicMaterial({ color: L.c }));
+    lamp.position.set(L.x * CELL, WALL_H - 0.08, L.y * CELL);
+    world.add(lamp);
+    lamps.push({ p, base: L.i * 9, phase: Math.random() * 10 });
+  }
+
+  // the glowing column in the middle of the big room (shader)
+  reactorMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.1, 1.25, WALL_H, 40, 1, true),
+    new THREE.ShaderMaterial({ uniforms: reactorU, vertexShader: SH.reactor.vertex, fragmentShader: SH.reactor.fragment, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  reactorMesh.position.set((d.REACTOR.x + 0.5) * CELL, WALL_H / 2, (d.REACTOR.y + 0.5) * CELL);
+  world.add(reactorMesh);
+  reactorLight = new THREE.PointLight(0xff5a1a, 90, 30, 1.4);
+  reactorLight.position.set(reactorMesh.position.x, 2, reactorMesh.position.z);
+  world.add(reactorLight);
+
+  terminals = d.TERMINALS.map((t) => ({ ...t, u: makeTerminal(t, false), read: false }));
+  consoleObj = { ...d.CONSOLE, u: makeTerminal(d.CONSOLE, true) };
+}
+buildWorld(MAPS[0]);
 
 // ---------------------------------------------------------------- pickups
 const PICK = {
@@ -188,7 +197,8 @@ const PICK = {
 };
 let pickups = [];
 function addPickup(t, x, y) {
-  const spec = PICK[t];
+  const spec = { ...PICK[t] };
+  if (t === "keycard") spec.color = def.keyHex;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(...spec.size), new THREE.MeshStandardMaterial({ color: spec.color, emissive: spec.color, emissiveIntensity: 0.9, roughness: 0.4 }));
   mesh.position.set(x * CELL, 0.7, y * CELL);
   const lamp = new THREE.PointLight(spec.color, 1.4, 5, 2);
@@ -203,7 +213,10 @@ function addPickup(t, x, y) {
 const TYPES = {
   cinder: { hp: 45, speed: 3.5, dmg: 10, range: 1.5, cd: 0.9, pts: 100, scale: 1, r: 0.42, tint: [0.55, 0.5, 0.48], heat: 0.4 },
   spitter: { hp: 32, speed: 2.3, dmg: 12, range: 0, cd: 1.9, pts: 150, scale: 0.95, r: 0.4, tint: [0.4, 0.42, 0.5], heat: 0.8, hunch: true },
-  warden: { hp: 2600, speed: 2.7, dmg: 28, range: 3.4, cd: 1.3, pts: 2000, scale: 2.5, r: 1.0, tint: [0.3, 0.24, 0.24], heat: 1.6, horns: true },
+  warden: { hp: 2600, speed: 2.7, dmg: 28, range: 3.4, cd: 1.3, pts: 2000, scale: 2.5, r: 1.0, tint: [0.3, 0.24, 0.24], heat: 1.6, horns: true, boss: true, fan: 3 },
+  crawler: { hp: 18, speed: 5.6, dmg: 6, range: 1.2, cd: 0.6, pts: 60, scale: 0.62, r: 0.3, tint: [0.36, 0.32, 0.3], heat: 0.9, hunch: true },
+  brute: { hp: 240, speed: 2.9, dmg: 24, range: 2.0, cd: 1.1, pts: 350, scale: 1.55, r: 0.65, tint: [0.46, 0.34, 0.3], heat: 0.7 },
+  mother: { hp: 3400, speed: 2.2, dmg: 30, range: 3.0, cd: 1.2, pts: 3500, scale: 2.3, r: 0.95, tint: [0.22, 0.2, 0.3], heat: 2.0, horns: true, boss: true, fan: 5, spawns: true },
 };
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 function limb(mat, w, h, d, px, py, pz) {
@@ -238,7 +251,7 @@ function spawnEnemy(def, mult) {
   const T = TYPES[def.t], m = makeCreature(def.t);
   const e = {
     type: def.t, T, ...m, x: def.x * CELL, z: def.y * CELL, hp: T.hp * mult, maxHp: T.hp * mult, dmg: T.dmg * mult,
-    state: "idle", cd: 0.5 + Math.random(), yaw: Math.random() * 6.28, walk: 0, think: Math.random() * 0.3, fall: 0, wind: 0, fireN: 0, dead: false,
+    state: "idle", cd: 0.5 + Math.random(), yaw: Math.random() * 6.28, walk: 0, think: Math.random() * 0.3, fall: 0, wind: 0, fireN: 0, spawnT: 5, dead: false,
   };
   e.g.position.set(e.x, 0, e.z);
   enemies.push(e);
@@ -350,27 +363,33 @@ function los(ax, az, bx, bz) {
   return true;
 }
 
-function reset(m) {
-  mode = m; mult = m === "hard" ? 1.5 : 1;
+let mapIndex = 0;
+function clearActors() {
   for (const e of enemies) scene.remove(e.g);
   for (const p of pickups) scene.remove(p.mesh);
   for (const b of balls) scene.remove(b.mesh);
   enemies = []; pickups = []; balls = [];
-  for (const d of doors.values()) { d.open = 0; d.mesh.position.y = d.baseY; }
-  for (const t of terminals) { t.read = false; t.u.read.value = 0; }
-  px = START.x * CELL; pz = START.y * CELL; yaw = START.yaw; pitch = 0;
-  hp = 100; bullets = 48; shells = 0; owned = { pistol: true, shotgun: false, rifle: false }; weapon = "pistol";
-  fireCd = 0; kick = 0; bobT = 0; seconds = 0; kills = 0; intel = 0; score = 0; hasKey = false; bossDead = false; ending = 0; hurt = 0; flash = 0;
-  zonesSeen = {}; bossAwake = false; msgT = 0; flowT = 0; alive = true;
+}
+function enterMap(i) {
+  mapIndex = i; buildWorld(MAPS[i]); clearActors();
+  px = def.START.x * CELL; pz = def.START.y * CELL; yaw = def.START.yaw; pitch = 0;
+  hasKey = false; bossDead = false; bossAwake = false; ending = 0; zonesSeen = {}; msgT = 0; flowT = 0;
   consoleObj.u.colour.value.set(0xff6030);
-  reactorU.power.value = 1; reactorLight.intensity = 90;
-  for (const d of ENEMIES) spawnEnemy(d, mult);
-  for (const p of PICKUPS) addPickup(p.t, p.x, p.y);
+  reactorU.power.value = 1; if (reactorLight) reactorLight.intensity = 90;
+  for (const e of def.ENEMIES) spawnEnemy(e, mult);
+  for (const p of def.PICKUPS) addPickup(p.t, p.x, p.y);
+  updateHud();
+  say(def.intro.join("  \u00b7  "), 11);
+}
+function reset(m) {
+  mode = m; mult = m === "hard" ? 1.5 : 1;
+  hp = 100; bullets = 48; shells = 0; owned = { pistol: true, shotgun: false, rifle: false }; weapon = "pistol";
+  fireCd = 0; kick = 0; bobT = 0; seconds = 0; kills = 0; intel = 0; score = 0; hurt = 0; flash = 0; alive = true;
+  enterMap(0);
   selectWeapon("pistol");
   postUniforms.fade.value = 1;
-  updateHud();
-  say(STORY.intro.join("  ·  "), 11);
 }
+function advanceMap() { hp = Math.min(100, hp + 40); bullets += 20; shells += 4; enterMap(mapIndex + 1); }
 
 function selectWeapon(w) {
   if (!owned[w]) return;
@@ -388,14 +407,11 @@ function updateHud() {
   $("obj").textContent = objective();
 }
 function objective() {
-  if (ending) return "Reactor offline.";
-  if (bossDead) return "Use the console to shut down the reactor (E).";
-  if (hasKey) return bossAwake ? `Defeat the Warden: ${Math.max(0, Math.ceil(100 * warden().hp / warden().maxHp))}%` : "Take the red keycard to the red door south of Lab B.";
-  if (zonesSeen.labs) return "Find the red keycard in Lab B.";
-  if (zonesSeen.hall) return "Find the Cinder Labs, south of the hall.";
-  return "Read the terminal, then head east to the Reactor Hall.";
+  if (ending) return mapIndex < MAPS.length - 1 ? "Reactor offline. The floor is opening..." : "The Heart is dark.";
+  const b = boss();
+  return def.objective({ zonesSeen, hasKey, bossAwake, bossDead, pct: b ? Math.max(0, Math.ceil(100 * b.hp / b.maxHp)) : 0 });
 }
-const warden = () => enemies.find((e) => e.type === "warden");
+const boss = () => enemies.find((e) => e.T.boss);
 
 // ---------------------------------------------------------------- shooting
 function wallDistance(ox, oy, oz, dx, dy, dz, maxd) {
@@ -426,15 +442,15 @@ function hurtEnemy(e, dmg) {
   if (e.dead) return;
   e.hp -= dmg; e.u.hit.value = 0.9;
   if (e.state === "idle") e.state = "chase";
-  if (e.type === "warden") bossAwake = true;
-  sfx.beep(e.type === "warden" ? 90 : 300, 0.06, "square", 0.04);
+  if (e.T.boss) bossAwake = true;
+  sfx.beep(e.T.boss ? 90 : 300, 0.06, "square", 0.04);
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {
   e.dead = true; e.state = "dead"; e.u.heat.value = 0.05;
   kills++; score += e.T.pts;
   noise(0.35, 0.18, 500);
-  if (e.type === "warden") { bossDead = true; consoleObj.u.colour.value.set(0x38ff8a); say("THE WARDEN FALLS. The console in the south of the core can shut down the reactor.", 8); }
+  if (e.T.boss) { bossDead = true; consoleObj.u.colour.value.set(0x38ff8a); say(def.bossDownText, 8); }
   else if (Math.random() < 0.28) addPickup(Math.random() < 0.6 ? "ammo" : "health", e.x / CELL, e.z / CELL);
   updateHud();
 }
@@ -509,12 +525,12 @@ function updateEnemy(e, dt) {
   const dx = px - e.x, dz = pz - e.z, dist = Math.hypot(dx, dz);
   e.cd -= dt; e.think -= dt;
   if (e.state === "idle") {
-    if (e.think <= 0) { e.think = 0.25; if ((dist < 5 || (dist < 13 && los(e.x, e.z, px, pz))) && !(e.type === "warden" && !zonesSeen.core)) e.state = "chase"; }
+    if (e.think <= 0) { e.think = 0.25; if ((dist < 5 || (dist < 13 && los(e.x, e.z, px, pz))) && !(e.T.boss && !zonesSeen[def.bossZone])) e.state = "chase"; }
     e.body.rotation.y = Math.sin(e.u.time.value * 0.6) * 0.15;
     e.parts.armL.rotation.x = e.parts.armR.rotation.x = Math.sin(e.u.time.value) * 0.1;
     return;
   }
-  if (e.type === "warden") bossAwake = true;
+  if (e.T.boss) bossAwake = true;
   const sees = los(e.x, e.z, px, pz);
   let mx = 0, mz = 0, speed = e.T.speed * (mode === "hard" ? 1.1 : 1);
   const toward = () => {
@@ -527,14 +543,19 @@ function updateEnemy(e, dt) {
     else if (dist < 6.5) { mx = -dx / dist; mz = -dz / dist; speed *= 0.9; }
     else { mx = -dz / dist * Math.sin(e.u.time.value * 0.7); mz = dx / dist * Math.sin(e.u.time.value * 0.7); speed *= 0.6; }
     if (sees && dist < 18 && e.cd <= 0) { e.cd = e.T.cd + Math.random() * 0.8; spawnBall(e.x, 1.4, e.z, px, 1.1, pz, e.dmg); }
-  } else if (e.type === "warden") {
+  } else if (e.T.boss) {
     if (dist > e.T.range * 0.8) [mx, mz] = toward();
     if (sees && dist > 6 && e.cd <= 0 && e.fireN <= 0) {
       e.fireN = 3.2;
-      for (const a of [-0.28, 0, 0.28]) { const c = Math.cos(a), s = Math.sin(a); spawnBall(e.x, 2.6, e.z, e.x + (dx * c - dz * s), 2.0, e.z + (dx * s + dz * c), e.dmg * 0.55, 9); }
+      for (const a of Array.from({ length: e.T.fan || 3 }, (_, k) => (k - ((e.T.fan || 3) - 1) / 2) * 0.28)) { const c = Math.cos(a), s = Math.sin(a); spawnBall(e.x, 2.6, e.z, e.x + (dx * c - dz * s), 2.0, e.z + (dx * s + dz * c), e.dmg * 0.55, 9); }
       e.cd = 0.8;
     }
-    e.fireN -= dt;
+    e.fireN -= dt; e.spawnT -= dt;
+    if (e.T.spawns && e.spawnT <= 0 && enemies.filter((o) => !o.dead && o.type === "crawler").length < 8) {
+      e.spawnT = 6;
+      const ang = Math.random() * 6.28, sx = e.x + Math.cos(ang) * 2.4, sz = e.z + Math.sin(ang) * 2.4;
+      if (!blocked(sx, sz, 0.3)) { spawnEnemy({ t: "crawler", x: sx / CELL, y: sz / CELL }, mult); enemies[enemies.length - 1].state = "chase"; }
+    }
     if (dist < e.T.range && e.cd <= 0) { e.wind = 0.45; e.cd = e.T.cd; }
   } else {
     if (dist > e.T.range * 0.85) [mx, mz] = toward();
@@ -575,8 +596,8 @@ function finish(won) {
     loop.stop(); stopHum(); document.exitPointerLock?.();
     shell.end({
       score: total, seconds: Math.max(2, Math.round(seconds * 10) / 10),
-      title: won ? "Reactor offline" : "You were overrun",
-      detail: won ? `${STORY.win} Score ${total}: ${kills} kills, ${intel}/5 terminals read.` : `Score ${total}: ${kills} kills, ${intel}/5 terminals read.`,
+      title: won ? "The signal is silent" : "You were overrun",
+      detail: won ? `${MAPS[MAPS.length - 1].outro} Score ${total}: ${kills} kills, ${intel}/5 terminals read.` : `Score ${total}: ${kills} kills, ${intel}/5 terminals read.`,
     });
   }, won ? 600 : 1200);
 }
@@ -587,8 +608,8 @@ function step(dt) {
   kick = Math.max(0, kick - dt * 0.9);
   if (flash <= 0) { muzzleLight.intensity = 0; flashSprite.visible = false; }
   if (ending) {
-    ending -= dt; reactorU.power.value = Math.max(0, ending / 3); reactorLight.intensity = 90 * reactorU.power.value;
-    if (ending <= 0) { ending = 0; alive = false; finish(true); }
+    ending -= dt; reactorU.power.value = Math.max(0, ending / 3); if (reactorLight) reactorLight.intensity = 90 * reactorU.power.value;
+    if (ending <= 0) { ending = 0; if (mapIndex < MAPS.length - 1) advanceMap(); else { alive = false; finish(true); } }
   }
   if (alive) {
     // look (keyboard / touch turning)
@@ -612,7 +633,7 @@ function step(dt) {
     if (!isLocked) {
       if (Math.hypot(px - cx, pz - cz) < 3.4) want = 1;
       else for (const e of enemies) if (!e.dead && e.state !== "idle" && Math.hypot(e.x - cx, e.z - cz) < 2.6) { want = 1; break; }
-    } else if (Math.hypot(px - cx, pz - cz) < 3 && hintCd <= 0) { say("LOCKED. This door needs the red keycard.", 3); hintCd = 4; }
+    } else if (Math.hypot(px - cx, pz - cz) < 3 && hintCd <= 0) { say(`LOCKED. This door needs the ${def.keyName.toLowerCase()}.`, 3); hintCd = 4; }
     const prev = d.open;
     d.open += clamp(want - d.open, -dt * 1.6, dt * 1.6);
     if (Math.abs(prev - d.open) > 0.001) d.mesh.position.y = d.baseY + d.open * (WALL_H - 0.1);
@@ -628,12 +649,12 @@ function step(dt) {
   }
   pickups = pickups.filter((p) => !p.taken);
   // zones and the story
-  const z = zoneAt(Math.floor(px / CELL), Math.floor(pz / CELL));
-  if (STORY.zones[z] && !zonesSeen[z]) { zonesSeen[z] = true; say(STORY.zones[z].join("  ·  "), 7); updateHud(); }
+  const z = def.zoneAt(Math.floor(px / CELL), Math.floor(pz / CELL));
+  if (def.zones[z] && !zonesSeen[z]) { zonesSeen[z] = true; say(def.zones[z].join("  ·  "), 7); updateHud(); }
   // terminals and the console
   let prompt = "";
   for (const t of terminals) if (Math.hypot(t.x * CELL - px, t.y * CELL - pz) < 2.4) prompt = t.read ? "E: read again" : "E: read terminal";
-  if (Math.hypot(CONSOLE.x * CELL - px, CONSOLE.y * CELL - pz) < 3.2) prompt = bossDead ? "E: SHUT DOWN THE REACTOR" : "Console locked: the Warden is online";
+  if (Math.hypot(def.CONSOLE.x * CELL - px, def.CONSOLE.y * CELL - pz) < 3.2) prompt = bossDead ? def.consoleText : `Console locked: ${def.bossName} is online`;
   if (prompt && msgT <= 0) $("banner").textContent = prompt; else if (!prompt && msgT <= 0 && $("banner").textContent) $("banner").textContent = "";
   // enemies, fireballs
   flowT -= dt;
@@ -656,7 +677,7 @@ function pickupFx(t) {
   else if (t === "ammo") { bullets += 24; shells += 4; say("Ammo +24 bullets, +4 shells", 1.5); }
   else if (t === "shotgun") { owned.shotgun = true; shells += 8; selectWeapon("shotgun"); say("SCATTERGUN. Close range, huge damage. (key 2)", 4); }
   else if (t === "rifle") { owned.rifle = true; bullets += 30; selectWeapon("rifle"); say("EMBER RIFLE. Hold fire. (key 3)", 4); }
-  else if (t === "keycard") { hasKey = true; say("RED KEYCARD. Now find the red door south of Lab B.", 6); }
+  else if (t === "keycard") { hasKey = true; say(`${def.keyName}. ${def.keyHint}`, 6); }
   sfx.beep(700, 0.12, "triangle", 0.06, 500);
   updateHud();
 }
@@ -667,9 +688,9 @@ function useKey() {
     if (!t.read) { t.read = true; t.u.read.value = 1; intel++; }
     say(`${t.title}: ${t.text}`, 13); sfx.beep(520, 0.1, "triangle", 0.05, 300); return;
   }
-  if (Math.hypot(CONSOLE.x * CELL - px, CONSOLE.y * CELL - pz) < 3.2) {
-    if (!bossDead) { say("Console locked: the Warden is still online.", 3); return; }
-    ending = 3.5; say(STORY.win, 6); noise(0.8, 0.3, 400); updateHud();
+  if (Math.hypot(def.CONSOLE.x * CELL - px, def.CONSOLE.y * CELL - pz) < 3.2) {
+    if (!bossDead) { say(`Console locked: ${def.bossName} is still online.`, 3); return; }
+    ending = 3.5; say(def.outro, 6); noise(0.8, 0.3, 400); updateHud();
   }
 }
 
@@ -685,7 +706,7 @@ function draw() {
   reactorU.time.value = t; flashSprite.material.uniforms.time.value = t;
   for (const u of screenMats) u.time.value = t;
   for (const l of lamps) l.p.intensity = l.base * (0.88 + 0.12 * Math.sin(t * 7 + l.phase) * Math.sin(t * 3.1 + l.phase * 2));
-  if (!ending) reactorLight.intensity = 85 + Math.sin(t * 4) * 10;
+  if (!ending && reactorLight) reactorLight.intensity = 85 + Math.sin(t * 4) * 10;
   postUniforms.time.value = t; postUniforms.hurt.value = hurt; postUniforms.health.value = clamp(hp / 100, 0, 1);
   postUniforms.flash.value = Math.max(0, postUniforms.flash.value - 0.01);
   renderer.setRenderTarget(rt);
@@ -754,7 +775,7 @@ canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 bindTouch(held, (k) => { if (k === "use") useKey(); });
 
 // A first frame behind the menu: stand at the dock and look east.
-px = START.x * CELL; pz = START.y * CELL; yaw = START.yaw; pitch = 0; hp = 100; bobT = 0; kick = 0; weapon = "pistol"; hurt = 0; flash = 0; owned = { pistol: true };
+px = def.START.x * CELL; pz = def.START.y * CELL; yaw = def.START.yaw; pitch = 0; hp = 100; bobT = 0; kick = 0; weapon = "pistol"; hurt = 0; flash = 0; owned = { pistol: true };
 selectWeapon("pistol");
 draw();
 playBtn.disabled = false;
@@ -762,7 +783,7 @@ playBtn.textContent = "Play";
 
 if (new URLSearchParams(location.search).has("dev")) {
   window.fireember = {
-    held, step, draw, fire, useKey, solidAt, grid, THREE, renderer, scene, camera,
+    held, step, draw, fire, useKey, solidAt, get grid() { return grid; }, goMap: (i) => enterMap(i), THREE, renderer, scene, camera,
     state: () => ({ px, pz, yaw, pitch, hp, bullets, shells, owned: { ...owned }, weapon, kills, intel, score, hasKey, bossDead, ending, alive, enemies: enemies.length, alive_enemies: enemies.filter((e) => !e.dead).length, doors: [...doors.values()].map((d) => d.open) }),
     tp(x, y, ang) { px = x * CELL; pz = y * CELL; if (ang !== undefined) yaw = ang; },
     look(y, p = 0) { yaw = y; pitch = p; },
