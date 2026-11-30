@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Fire Snake</title>
+  <meta name="description" content="Snake with a glowing trail, golden apples, slow-mo potions and a wall that bites back.">
+  <meta name="theme-color" content="#06070c">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2306070c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff8c1a'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="scene" aria-label="Fire Snake game board"></canvas>
+
+  <div id="hud" hidden>
+    <div class="stats" aria-live="polite"><span>SCORE <b id="score">0</b></span><span>LENGTH <b id="length">3</b></span><span>BEST <b id="best">0</b></span><span id="status"></span></div>
+    <p id="banner" aria-live="polite"></p>
+    <p id="hint">Arrow keys / WASD or swipe to steer</p>
+  </div>
+  <div id="touch"></div>
+
+  <section id="start" class="panel">
+    <p class="kicker">2haks arcade</p>
+    <h1>Fire Snake</h1>
+    <p>Snake with a glowing trail, golden apples, slow-mo potions and a wall that bites back.</p>
+    <div class="row">
+      <label for="mode">Mode</label>
+      <select id="mode"><option value="classic">Classic (walls)</option><option value="wrap">Wrap-around</option><option value="speed">Speed run</option></select>
+      <button id="play-btn" class="big">Play</button>
+    </div>
+    <details>
+      <summary>How to play</summary>
+      <p class="small">Steer with the arrow keys or WASD (swipe on a phone). Red apples are 10 points, golden apples 50 but they vanish fast, blue potions slow time for a few seconds. Walls and your own tail are deadly (Wrap-around mode lets you go through the edges; Speed mode gets faster and faster). P pauses, M turns sound off.</p>
+    </details>
+    <h2>Best scores</h2>
+    <ol id="leaderboard" class="leaderboard"><li>Loading…</li></ol>
+  </section>
+
+  <section id="pause" class="panel" hidden>
+    <h1>Paused</h1>
+    <div class="row">
+      <button id="resume-btn" class="big">Resume</button>
+      <button id="menu-btn" class="big secondary">Menu</button>
+    </div>
+  </section>
+
+  <section id="end" class="panel" hidden>
+    <h1 id="end-title">Game over</h1>
+    <p class="final" id="end-score"></p>
+    <form id="name-form">
+      <label for="name">Nickname for the leaderboard (no real full names!)</label>
+      <div class="row">
+        <input id="name" maxlength="12" autocomplete="off" required pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*">
+        <button id="save-btn" class="big" type="submit">Save my score</button>
+      </div>
+      <p id="name-error" class="error" role="alert"></p>
+    </form>
+    <div class="row">
+      <button id="again-btn" class="big">Play again</button>
+      <button id="end-menu-btn" class="big secondary">Menu</button>
+    </div>
+    <h2>Best scores</h2>
+    <ol id="end-leaderboard" class="leaderboard"><li>Loading…</li></ol>
+  </section>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

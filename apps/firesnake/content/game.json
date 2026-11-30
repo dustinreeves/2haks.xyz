@@ -1,0 +1,15 @@
+{
+  "slug": "firesnake",
+  "name": "Fire Snake",
+  "tagline": "Snake with a glowing trail, golden apples, slow-mo potions and a wall that bites back.",
+  "order": "desc",
+  "modes": [
+    "classic",
+    "wrap",
+    "speed"
+  ],
+  "max_rate": 150,
+  "slack": 100,
+  "min_seconds": 1,
+  "max_seconds": 7200
+}

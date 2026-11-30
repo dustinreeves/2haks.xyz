@@ -1,0 +1,50 @@
+:root {
+  --bg: #06070c;
+  --panel: rgba(12, 14, 24, 0.92);
+  --text: #eef1ff;
+  --muted: #9aa3c7;
+  --accent: #ff8c1a;
+  --accent2: #4cc9f0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+canvas#scene { position: fixed; inset: 0; display: block; touch-action: none; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#hud .stats { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 22px; flex-wrap: wrap;
+  font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 0 10px #000; }
+#hud .stats span b { color: var(--accent); font-variant-numeric: tabular-nums; }
+#banner { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 2rem; font-weight: 800;
+  text-shadow: 0 0 18px var(--accent); margin: 0; }
+#hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+.panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 24px); overflow: auto; background: var(--panel); border: 1px solid #262b45; border-radius: 16px;
+  padding: 22px 24px; box-shadow: 0 0 60px rgba(0, 0, 0, 0.7), 0 0 30px color-mix(in srgb, var(--accent) 25%, transparent); }
+.panel[hidden], #hud[hidden] { display: none; }
+.kicker { margin: 0; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.75rem; }
+h1 { margin: 2px 0 8px; font-size: 2.2rem; color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent); }
+h2 { margin: 18px 0 6px; font-size: 1.05rem; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+label { color: var(--muted); }
+select, input[type="text"], input:not([type]) { background: #0c0f1c; color: var(--text); border: 1px solid #333a60; border-radius: 8px; padding: 8px 10px; font: inherit; }
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 0; padding: 10px 18px; font-weight: 700; color: #06070c; background: var(--accent); }
+button.secondary { background: #262b45; color: var(--text); }
+button:disabled { opacity: 0.55; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+button.big { padding: 12px 22px; font-size: 1.05rem; }
+.small { color: var(--muted); font-size: 0.85rem; }
+.error { color: #ff7b7b; min-height: 1.2em; margin: 6px 0 0; }
+.final { font-size: 1.25rem; margin: 4px 0 10px; }
+.leaderboard { margin: 0; padding-left: 1.6rem; }
+.leaderboard li { padding: 2px 0; }
+.leaderboard li::marker { color: var(--muted); }
+.leaderboard .lb-name { display: inline-block; min-width: 9ch; }
+.leaderboard .lb-score { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+#touch { position: fixed; left: 0; right: 0; bottom: 14px; display: none; justify-content: space-between; padding: 0 14px; pointer-events: none; }
+#touch button { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; font-size: 1.4rem; opacity: 0.55; background: #262b45; color: var(--text); touch-action: none; user-select: none; }
+@media (pointer: coarse) { #touch.on { display: flex; } }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,19 @@
+{
+  "slug": "firebreakout",
+  "name": "Fire Breakout",
+  "launch_date": "2026-11-29",
+  "url": "https://firebreakout.2haks.xyz",
+  "description": "Brick-breaker with neon bricks, armoured blocks and falling power-ups: wide paddle, multiball, slow ball, fireball and extra lives. Clear five different walls, then do it faster.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://firebreakout.2haks.xyz/api/info",
+      "curl https://firebreakout.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "firebreakout info",
+      "firebreakout leaderboard",
+      "firebreakout validate"
+    ]
+  }
+}

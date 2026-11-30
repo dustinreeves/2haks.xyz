@@ -1,0 +1,14 @@
+{
+  "slug": "firebreakout",
+  "name": "Fire Breakout",
+  "tagline": "Smash neon bricks with a fireball, catch power-ups, and survive five different walls.",
+  "order": "desc",
+  "modes": [
+    "classic",
+    "hard"
+  ],
+  "max_rate": 600,
+  "slack": 300,
+  "min_seconds": 1,
+  "max_seconds": 7200
+}

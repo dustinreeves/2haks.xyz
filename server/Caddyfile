@@ -230,3 +230,55 @@ firepong.2haks.xyz {
 		reverse_proxy 127.0.0.1:8901
 	}
 }
+
+firesnake.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9002
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9001
+	}
+}
+
+firebreakout.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9102
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9101
+	}
+}
+
+fireracer.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9202
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9201
+	}
+}
+
+firetetris.2haks.xyz {
+	encode zstd gzip
+	handle /api/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:9302
+	}
+	handle {
+		reverse_proxy 127.0.0.1:9301
+	}
+}

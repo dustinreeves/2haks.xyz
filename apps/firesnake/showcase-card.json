@@ -1,0 +1,19 @@
+{
+  "slug": "firesnake",
+  "name": "Fire Snake",
+  "launch_date": "2026-11-29",
+  "url": "https://firesnake.2haks.xyz",
+  "description": "Snake with a glowing fire trail: eat apples, grab golden ones for big points and potions to slow time. Play classic walls, wrap-around or speed mode, and put your score on the leaderboard.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://firesnake.2haks.xyz/api/info",
+      "curl https://firesnake.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "firesnake info",
+      "firesnake leaderboard",
+      "firesnake validate"
+    ]
+  }
+}

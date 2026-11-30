@@ -1,0 +1,19 @@
+{
+  "slug": "fireracer",
+  "name": "Fire Racer",
+  "launch_date": "2026-11-29",
+  "url": "https://fireracer.2haks.xyz",
+  "description": "A top-down time trial round a glowing circuit: drift the corners, hit boost pads and chase the fastest time. Race 1, 3 or 5 laps and put your time on the leaderboard.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://fireracer.2haks.xyz/api/info",
+      "curl https://fireracer.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "fireracer info",
+      "fireracer leaderboard",
+      "fireracer validate"
+    ]
+  }
+}

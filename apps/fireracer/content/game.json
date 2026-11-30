@@ -1,0 +1,19 @@
+{
+  "slug": "fireracer",
+  "name": "Fire Racer",
+  "tagline": "Top-down time trial: drift round the fire circuit, hit the boost pads and beat the clock.",
+  "order": "asc",
+  "modes": [
+    "sprint",
+    "race",
+    "long"
+  ],
+  "max_rate": 1,
+  "min_seconds": 6,
+  "mode_min_seconds": {
+    "sprint": 6,
+    "race": 17,
+    "long": 28
+  },
+  "max_seconds": 1800
+}

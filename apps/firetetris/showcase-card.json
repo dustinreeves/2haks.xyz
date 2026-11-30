@@ -1,0 +1,19 @@
+{
+  "slug": "firetetris",
+  "name": "Fire Tetris",
+  "launch_date": "2026-11-29",
+  "url": "https://firetetris.2haks.xyz",
+  "description": "Falling-block puzzle with a hold box, ghost piece, fair 7-piece bag and fiery line clears. Play marathon, a 2-minute ultra sprint or hard mode and chase the high score.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://firetetris.2haks.xyz/api/info",
+      "curl https://firetetris.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "firetetris info",
+      "firetetris leaderboard",
+      "firetetris validate"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "firetetris",
+  "name": "Fire Tetris",
+  "tagline": "Falling blocks with a hold box, ghost piece, fire-flash line clears and three modes.",
+  "order": "desc",
+  "modes": [
+    "marathon",
+    "ultra",
+    "hard"
+  ],
+  "max_rate": 1500,
+  "slack": 2000,
+  "min_seconds": 3,
+  "max_seconds": 14400
+}

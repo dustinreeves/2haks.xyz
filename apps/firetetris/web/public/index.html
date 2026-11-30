@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Fire Tetris</title>
+  <meta name="description" content="Falling blocks with a hold box, ghost piece, fire-flash line clears and three modes.">
+  <meta name="theme-color" content="#06070c">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2306070c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%239d7bff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="scene" aria-label="Fire Tetris game board"></canvas>
+
+  <div id="hud" hidden>
+    <div class="stats" aria-live="polite"><span>SCORE <b id="score">0</b></span><span>LINES <b id="lines">0</b></span><span>LEVEL <b id="level">1</b></span><span id="status"></span></div>
+    <p id="banner" aria-live="polite"></p>
+    <p id="hint">← → move · ↑ / X rotate · Z rotate back · ↓ soft drop · Space hard drop · C / Shift hold</p>
+  </div>
+  <div id="touch"><button data-key="left" aria-label="Move left">◀</button><button data-key="right" aria-label="Move right">▶</button><button data-key="hold" aria-label="Hold piece">H</button><button data-key="rotate" aria-label="Rotate">⟳</button><button data-key="down" aria-label="Soft drop">▼</button><button data-key="drop" aria-label="Hard drop">⤓</button></div>
+
+  <section id="start" class="panel">
+    <p class="kicker">2haks arcade</p>
+    <h1>Fire Tetris</h1>
+    <p>Falling blocks with a hold box, ghost piece, fire-flash line clears and three modes.</p>
+    <div class="row">
+      <label for="mode">Mode</label>
+      <select id="mode"><option value="marathon">Marathon (endless)</option><option value="ultra">Ultra (2 minutes)</option><option value="hard">Hard (start at level 8)</option></select>
+      <button id="play-btn" class="big">Play</button>
+    </div>
+    <details>
+      <summary>How to play</summary>
+      <p class="small">Move pieces with the left and right arrows (hold to slide), rotate with up or X (Z turns the other way), soft drop with down, and hard drop with Space. C or Shift swaps the piece with the hold box (once per piece). Fill whole rows to clear them: one, two, three or four at once (a four-row clear is a Tetris and scores the most). Every 10 lines the pieces fall faster. Ultra stops after 2 minutes; Hard starts at level 8; the game ends when the stack reaches the top. P pauses, M turns sound off.</p>
+    </details>
+    <h2>Best scores</h2>
+    <ol id="leaderboard" class="leaderboard"><li>Loading…</li></ol>
+  </section>
+
+  <section id="pause" class="panel" hidden>
+    <h1>Paused</h1>
+    <div class="row">
+      <button id="resume-btn" class="big">Resume</button>
+      <button id="menu-btn" class="big secondary">Menu</button>
+    </div>
+  </section>
+
+  <section id="end" class="panel" hidden>
+    <h1 id="end-title">Game over</h1>
+    <p class="final" id="end-score"></p>
+    <form id="name-form">
+      <label for="name">Nickname for the leaderboard (no real full names!)</label>
+      <div class="row">
+        <input id="name" maxlength="12" autocomplete="off" required pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*">
+        <button id="save-btn" class="big" type="submit">Save my score</button>
+      </div>
+      <p id="name-error" class="error" role="alert"></p>
+    </form>
+    <div class="row">
+      <button id="again-btn" class="big">Play again</button>
+      <button id="end-menu-btn" class="big secondary">Menu</button>
+    </div>
+    <h2>Best scores</h2>
+    <ol id="end-leaderboard" class="leaderboard"><li>Loading…</li></ol>
+  </section>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

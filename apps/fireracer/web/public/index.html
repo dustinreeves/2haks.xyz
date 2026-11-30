@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Fire Racer</title>
+  <meta name="description" content="Top-down time trial: drift round the fire circuit, hit the boost pads and beat the clock.">
+  <meta name="theme-color" content="#06070c">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2306070c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff4d6d'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="scene" aria-label="Fire Racer game board"></canvas>
+
+  <div id="hud" hidden>
+    <div class="stats" aria-live="polite"><span>TIME <b id="time">0:00.00</b></span><span>LAP <b id="lap">1/3</b></span><span>SPEED <b id="speed">0</b></span><span>BEST LAP <b id="bestlap">--</b></span></div>
+    <p id="banner" aria-live="polite"></p>
+    <p id="hint">↑ / W gas · ↓ / S brake · ← → / A D steer · Space handbrake (drift!)</p>
+  </div>
+  <div id="touch"><button data-key="left" aria-label="Steer left">◀</button><button data-key="right" aria-label="Steer right">▶</button><button data-key="down" aria-label="Brake">■</button><button data-key="up" aria-label="Gas">▲</button></div>
+
+  <section id="start" class="panel">
+    <p class="kicker">2haks arcade</p>
+    <h1>Fire Racer</h1>
+    <p>Top-down time trial: drift round the fire circuit, hit the boost pads and beat the clock.</p>
+    <div class="row">
+      <label for="mode">Mode</label>
+      <select id="mode"><option value="sprint">Sprint (1 lap)</option><option value="race">Race (3 laps)</option><option value="long">Endurance (5 laps)</option></select>
+      <button id="play-btn" class="big">Play</button>
+    </div>
+    <details>
+      <summary>How to play</summary>
+      <p class="small">Hold the up arrow or W to drive, down or S to brake and reverse, left and right to steer. Hold Space for the handbrake to drift round tight corners. Staying on the tarmac keeps you fast; the grass slows you down a lot. Orange boost pads give you a burst of speed. Your time starts at GO and the clock stops when you finish the last lap. Going the wrong way does not count. P pauses, M turns sound off.</p>
+    </details>
+    <h2>Best times</h2>
+    <ol id="leaderboard" class="leaderboard"><li>Loading…</li></ol>
+  </section>
+
+  <section id="pause" class="panel" hidden>
+    <h1>Paused</h1>
+    <div class="row">
+      <button id="resume-btn" class="big">Resume</button>
+      <button id="menu-btn" class="big secondary">Menu</button>
+    </div>
+  </section>
+
+  <section id="end" class="panel" hidden>
+    <h1 id="end-title">Game over</h1>
+    <p class="final" id="end-score"></p>
+    <form id="name-form">
+      <label for="name">Nickname for the leaderboard (no real full names!)</label>
+      <div class="row">
+        <input id="name" maxlength="12" autocomplete="off" required pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*">
+        <button id="save-btn" class="big" type="submit">Save my score</button>
+      </div>
+      <p id="name-error" class="error" role="alert"></p>
+    </form>
+    <div class="row">
+      <button id="again-btn" class="big">Play again</button>
+      <button id="end-menu-btn" class="big secondary">Menu</button>
+    </div>
+    <h2>Best times</h2>
+    <ol id="end-leaderboard" class="leaderboard"><li>Loading…</li></ol>
+  </section>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
