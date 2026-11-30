@@ -1,0 +1,14 @@
+{
+  "slug": "fireasteroids",
+  "name": "Fire Asteroids",
+  "tagline": "Blast burning space rocks into smaller burning space rocks. Survive wave after wave.",
+  "order": "desc",
+  "modes": [
+    "classic",
+    "hard"
+  ],
+  "max_rate": 500,
+  "slack": 600,
+  "min_seconds": 2,
+  "max_seconds": 7200
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "firememory",
+  "name": "Fire Memory",
+  "tagline": "Flip the cards, match every pair and race the clock. Wrong guesses cost you 2 seconds.",
+  "order": "asc",
+  "modes": [
+    "easy",
+    "medium",
+    "hard"
+  ],
+  "max_rate": 1,
+  "min_seconds": 3,
+  "mode_min_seconds": {
+    "easy": 3,
+    "medium": 5,
+    "hard": 8
+  },
+  "max_seconds": 3600
+}

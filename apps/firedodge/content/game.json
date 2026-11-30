@@ -1,0 +1,14 @@
+{
+  "slug": "firedodge",
+  "name": "Fire Dodge",
+  "tagline": "Dodge the falling fireballs, grab the gold coins and survive as long as you can.",
+  "order": "desc",
+  "modes": [
+    "classic",
+    "chaos"
+  ],
+  "max_rate": 50,
+  "slack": 300,
+  "min_seconds": 1,
+  "max_seconds": 3600
+}

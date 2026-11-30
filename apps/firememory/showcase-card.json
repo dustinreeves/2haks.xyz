@@ -1,0 +1,19 @@
+{
+  "slug": "firememory",
+  "name": "Fire Memory",
+  "launch_date": "2026-11-29",
+  "url": "https://firememory.2haks.xyz",
+  "description": "A fast memory card game: flip cards, find every matching pair and beat the clock. Easy 4x4, medium 6x4 or hard 6x6, with a 2-second penalty for each wrong guess. Fastest time wins.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://firememory.2haks.xyz/api/info",
+      "curl https://firememory.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "firememory info",
+      "firememory leaderboard",
+      "firememory validate"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "fireflappy",
+  "name": "Fire Flappy",
+  "launch_date": "2026-11-29",
+  "url": "https://fireflappy.2haks.xyz",
+  "description": "Tap to flap a glowing fire bird through gaps in fiery pillars. Classic or hard mode: how many gaps can you thread before you crash?",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://fireflappy.2haks.xyz/api/info",
+      "curl https://fireflappy.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "fireflappy info",
+      "fireflappy leaderboard",
+      "fireflappy validate"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "fireflappy",
+  "name": "Fire Flappy",
+  "tagline": "Flap the fire bird through the gaps. One tap too late and it's over.",
+  "order": "desc",
+  "modes": [
+    "classic",
+    "hard"
+  ],
+  "max_rate": 1.5,
+  "slack": 3,
+  "min_seconds": 1,
+  "max_seconds": 3600
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "fireasteroids",
+  "name": "Fire Asteroids",
+  "launch_date": "2026-11-29",
+  "url": "https://fireasteroids.2haks.xyz",
+  "description": "Pilot a little ship through a field of burning asteroids. Spin, thrust and shoot: big rocks split into smaller ones, and every wave is harder. Classic has 3 lives, hard has one.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://fireasteroids.2haks.xyz/api/info",
+      "curl https://fireasteroids.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "fireasteroids info",
+      "fireasteroids leaderboard",
+      "fireasteroids validate"
+    ]
+  }
+}

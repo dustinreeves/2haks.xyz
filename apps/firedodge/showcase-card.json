@@ -1,0 +1,19 @@
+{
+  "slug": "firedodge",
+  "name": "Fire Dodge",
+  "launch_date": "2026-11-29",
+  "url": "https://firedodge.2haks.xyz",
+  "description": "Fireballs rain down faster and faster. Weave between them, grab gold coins for bonus points and see how long you can survive. Classic or chaos mode.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://firedodge.2haks.xyz/api/info",
+      "curl https://firedodge.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "firedodge info",
+      "firedodge leaderboard",
+      "firedodge validate"
+    ]
+  }
+}
