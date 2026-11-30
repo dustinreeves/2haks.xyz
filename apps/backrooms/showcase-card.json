@@ -1,0 +1,19 @@
+{
+  "slug": "backrooms",
+  "name": "Backrooms: Level 0",
+  "launch_date": "2026-11-29",
+  "url": "https://backrooms.2haks.xyz",
+  "description": "A first-person horror maze: a new random level of damp yellow rooms every run, flickering fluorescent lights, a camcorder-style screen shader, and a tall black stalker that only moves when you are not looking. Find the green exit light.",
+  "author": "Tripp",
+  "examples": {
+    "api": [
+      "curl https://backrooms.2haks.xyz/api/info",
+      "curl https://backrooms.2haks.xyz/api/leaderboard"
+    ],
+    "cli": [
+      "backrooms info",
+      "backrooms leaderboard",
+      "backrooms validate"
+    ]
+  }
+}
