@@ -7,7 +7,7 @@
 - [x] API (FastAPI + SQLite): `/api/health`, `/api/info`, `/api/scores`, `/api/leaderboard`, with plausibility checks from `content/game.json`
 - [x] CLI `backrooms` (info / leaderboard / validate)
 - [x] Docker (9901/9902, hardened like firepong), RUNBOOK.md, tests
-- [ ] Caddy block, PORTS.md rows, showcase card (see `deploy/Caddyfile.snippet`); check this box once deployed
+- [x] Caddy block (appended after a backup), PORTS.md rows, showcase card: live since 2026-11-29
 
 ## Next steps
 - Hand play-test with keyboard, phone and controller, then tune speeds
@@ -22,3 +22,11 @@
 - Ports **9901 (web)** and **9902 (api)** are ours. `data/` is owned by uid 10001; don't chown it to a person.
 - The Caddy block is appended after a timestamped backup, validated, then reloaded.
 - All the arcade games share the same API/CLI/web code; they only differ in `game.js` and `content/game.json`.
+
+## Game notes (written 2026-11-29 by Tripp's Claude)
+- First-person horror maze on three.js r160 (vendored). Every run generates a new level (rooms + corridors, see `generate()` in web/public/game.js).
+- All textures are painted in code (the yellow chevron wallpaper, carpet, ceiling tiles); all sounds are Web Audio. Nothing downloaded. Custom GLSL post shader: camcorder look + fear distortion.
+- The stalker only moves while NOT in the player's view (view cone + line of sight). Touch = death. More stalkers spawn over time (hard mode: faster, up to 3).
+- Score: 5 pts/second survived + 40 per new room + 100 per note + escape bonus. Limits in `content/game.json` (max_rate 60, slack 6500).
+- Tested through `/?dev` (window.backrooms): level connectivity (exit and notes reachable), freeze rule, chase and death, notes, escape and scoring. NOT hand-played with a real mouse yet.
+- Ideas: more levels (Level 1 car park, Level 2 pipes), almond water pickups, a second kind of entity, a minimap off by default.
