@@ -373,3 +373,8 @@ firechess.2haks.xyz {
 		reverse_proxy 127.0.0.1:10001
 	}
 }
+
+arcade.2haks.xyz {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:10101
+}

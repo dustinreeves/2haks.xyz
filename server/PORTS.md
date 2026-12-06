@@ -49,3 +49,4 @@ Take the next free number, add a row here, and append (never replace) your block
 | 9902 | backrooms | api | backrooms.2haks.xyz/api/* |
 | 10001 | firechess | web (nginx) | firechess.2haks.xyz |
 | 10002 | firechess | api | firechess.2haks.xyz/api/* |
+| 10101 | arcade | web (nginx) | arcade.2haks.xyz |
