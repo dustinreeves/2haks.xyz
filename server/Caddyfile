@@ -378,3 +378,10 @@ arcade.2haks.xyz {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:10101
 }
+
+opencode.2haks.xyz {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:49374 {
+		stream_close_delay 10m
+	}
+}
