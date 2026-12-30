@@ -60,6 +60,14 @@ function renderCard(project) {
   badge.textContent = project.author;
   badge.classList.add(AUTHOR_CLASS[project.author] || "author-both");
 
+  if (project.status === "offline") {
+    card.classList.add("offline");
+    const offline = document.createElement("span");
+    offline.className = "badge offline-badge";
+    offline.textContent = "Offline";
+    card.querySelector(".card-meta").append(offline);
+  }
+
   const date = card.querySelector(".card-date");
   date.dateTime = project.launch_date;
   date.textContent = `Launched ${formatDate(project.launch_date)}`;

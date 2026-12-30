@@ -16,6 +16,8 @@ from urllib.parse import urlparse
 
 AUTHORS = ("Dustin", "Tripp", "Co-authored")
 FIELDS = ("slug", "name", "launch_date", "url", "description", "author", "examples")
+OPTIONAL_FIELDS = ("status",)
+STATUSES = ("online", "offline")
 EXAMPLE_KINDS = ("api", "cli")
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -48,7 +50,7 @@ def validate_card(card: Any, where: str = "card") -> dict:
     missing = [f for f in FIELDS if f not in card]
     if missing:
         raise CardError(f"{where}: missing field(s): {', '.join(missing)}")
-    unknown = sorted(set(card) - set(FIELDS))
+    unknown = sorted(set(card) - set(FIELDS) - set(OPTIONAL_FIELDS))
     if unknown:
         raise CardError(f"{where}: unknown field(s): {', '.join(unknown)}")
 
@@ -74,6 +76,9 @@ def validate_card(card: Any, where: str = "card") -> dict:
 
     if _text(card, "author", where) not in AUTHORS:
         raise CardError(f"{where}: 'author' must be one of: {', '.join(AUTHORS)}")
+
+    if "status" in card and card["status"] not in STATUSES:
+        raise CardError(f"{where}: 'status' must be one of: {', '.join(STATUSES)}")
 
     examples = card["examples"]
     if not isinstance(examples, dict) or set(examples) != set(EXAMPLE_KINDS):

@@ -88,6 +88,8 @@ body {
 .author-dustin { color: var(--dustin); }
 .author-tripp { color: var(--tripp); }
 .author-both { color: var(--both); }
+.offline-badge { color: var(--error); }
+.card.offline { opacity: 0.65; }
 
 .examples { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .example h3 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }

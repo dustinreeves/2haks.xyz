@@ -60,6 +60,13 @@ class ValidateCardTests(unittest.TestCase):
         for author in ("Dustin", "Tripp", "Co-authored"):
             validate_card(changed(author=author))
 
+    def test_status_is_optional_and_checked(self):
+        for status in ("online", "offline"):
+            self.assertEqual(validate_card(changed(status=status)), changed(status=status))
+        for bad_status in ("down", "Offline", "", None, 0):
+            with self.subTest(status=bad_status), self.assertRaises(CardError):
+                validate_card(changed(status=bad_status))
+
 
 class ValidateProjectsTests(unittest.TestCase):
     def test_duplicate_slugs_fail(self):

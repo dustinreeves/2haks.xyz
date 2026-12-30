@@ -91,7 +91,7 @@ showcase remove my-app --yes        # no question (for scripts)
 
 Then commit: `git add projects.json && git commit -m "Add my-app card"`.
 
-A card has `slug`, `name`, `launch_date` (YYYY-MM-DD), `url` (https), `description` (≤300 chars), `author` (`Dustin` | `Tripp` | `Co-authored`) and `examples` (`{"api": [...], "cli": [...]}`; a list may be empty).
+A card has `slug`, `name`, `launch_date` (YYYY-MM-DD), `url` (https), `description` (≤300 chars), `author` (`Dustin` | `Tripp` | `Co-authored`) and `examples` (`{"api": [...], "cli": [...]}`; a list may be empty). An optional `status` of `offline` marks a card as offline on both sites (the default, when left out, is online).
 
 ## Tests
 

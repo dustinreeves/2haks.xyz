@@ -36,7 +36,8 @@
           "python cli/pixel.py show <id>",
           "python cli/pixel.py export <id> art.png --scale 20"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "bossbuilder",
@@ -55,7 +56,8 @@
           "bossbuilder show CODE",
           "bossbuilder get CODE -o level.json"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "quiz",
@@ -75,7 +77,8 @@
           "quiz leaderboard",
           "quiz add --category Space --question 'What colour is Mars?' --choice Red --choice Blue --choice Green --choice White --answer A"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "portal",
@@ -94,7 +97,8 @@
           "portalfan show 04-fling",
           "portalfan leaderboard"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "gundesigner",
@@ -113,7 +117,8 @@
           "gundesigner show <code>",
           "gundesigner parts"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "chemoquiz",
@@ -146,7 +151,8 @@
           "podpile search history",
           "podpile show 1200361736"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "trippsdelivery",
@@ -164,7 +170,8 @@
           "tripps stock",
           "tripps order Sam -w 2 -d 1"
         ]
-      }
+      },
+      "status": "offline"
     },
     {
       "slug": "firepong",
@@ -183,7 +190,241 @@
           "firepong show portals",
           "firepong leaderboard"
         ]
-      }
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "firesnake",
+      "name": "Fire Snake",
+      "launch_date": "2026-11-29",
+      "url": "https://firesnake.2haks.xyz",
+      "description": "Snake with a glowing fire trail: eat apples, grab golden ones for big points and potions to slow time. Play classic walls, wrap-around or speed mode, and put your score on the leaderboard.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://firesnake.2haks.xyz/api/info",
+          "curl https://firesnake.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "firesnake info",
+          "firesnake leaderboard",
+          "firesnake validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "firebreakout",
+      "name": "Fire Breakout",
+      "launch_date": "2026-11-29",
+      "url": "https://firebreakout.2haks.xyz",
+      "description": "Brick-breaker with neon bricks, armoured blocks and falling power-ups: wide paddle, multiball, slow ball, fireball and extra lives. Clear five different walls, then do it faster.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://firebreakout.2haks.xyz/api/info",
+          "curl https://firebreakout.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "firebreakout info",
+          "firebreakout leaderboard",
+          "firebreakout validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "fireracer",
+      "name": "Fire Racer",
+      "launch_date": "2026-11-29",
+      "url": "https://fireracer.2haks.xyz",
+      "description": "A top-down time trial round a glowing circuit: drift the corners, hit boost pads and chase the fastest time. Race 1, 3 or 5 laps and put your time on the leaderboard.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://fireracer.2haks.xyz/api/info",
+          "curl https://fireracer.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "fireracer info",
+          "fireracer leaderboard",
+          "fireracer validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "firetetris",
+      "name": "Fire Tetris",
+      "launch_date": "2026-11-29",
+      "url": "https://firetetris.2haks.xyz",
+      "description": "Falling-block puzzle with a hold box, ghost piece, fair 7-piece bag and fiery line clears. Play marathon, a 2-minute ultra sprint or hard mode and chase the high score.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://firetetris.2haks.xyz/api/info",
+          "curl https://firetetris.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "firetetris info",
+          "firetetris leaderboard",
+          "firetetris validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "fireflappy",
+      "name": "Fire Flappy",
+      "launch_date": "2026-11-29",
+      "url": "https://fireflappy.2haks.xyz",
+      "description": "Tap to flap a glowing fire bird through gaps in fiery pillars. Classic or hard mode: how many gaps can you thread before you crash?",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://fireflappy.2haks.xyz/api/info",
+          "curl https://fireflappy.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "fireflappy info",
+          "fireflappy leaderboard",
+          "fireflappy validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "fireasteroids",
+      "name": "Fire Asteroids",
+      "launch_date": "2026-11-29",
+      "url": "https://fireasteroids.2haks.xyz",
+      "description": "Pilot a little ship through a field of burning asteroids. Spin, thrust and shoot: big rocks split into smaller ones, and every wave is harder. Classic has 3 lives, hard has one.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://fireasteroids.2haks.xyz/api/info",
+          "curl https://fireasteroids.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "fireasteroids info",
+          "fireasteroids leaderboard",
+          "fireasteroids validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "firememory",
+      "name": "Fire Memory",
+      "launch_date": "2026-11-29",
+      "url": "https://firememory.2haks.xyz",
+      "description": "A fast memory card game: flip cards, find every matching pair and beat the clock. Easy 4x4, medium 6x4 or hard 6x6, with a 2-second penalty for each wrong guess. Fastest time wins.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://firememory.2haks.xyz/api/info",
+          "curl https://firememory.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "firememory info",
+          "firememory leaderboard",
+          "firememory validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "firedodge",
+      "name": "Fire Dodge",
+      "launch_date": "2026-11-29",
+      "url": "https://firedodge.2haks.xyz",
+      "description": "Fireballs rain down faster and faster. Weave between them, grab gold coins for bonus points and see how long you can survive. Classic or chaos mode.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://firedodge.2haks.xyz/api/info",
+          "curl https://firedodge.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "firedodge info",
+          "firedodge leaderboard",
+          "firedodge validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "fireember",
+      "name": "Ember: Dead Signal",
+      "launch_date": "2026-11-29",
+      "url": "https://fireember.2haks.xyz",
+      "description": "A 3D first-person shooter with a story. Explore two big connected maps (a research station and the mine beneath it), read the terminals, fight ash-skinned creatures and two bosses, and shut it all down. Real photo textures and custom shaders, built with three.js.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://fireember.2haks.xyz/api/info",
+          "curl https://fireember.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "fireember info",
+          "fireember leaderboard",
+          "fireember validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "backrooms",
+      "name": "Backrooms",
+      "launch_date": "2026-11-29",
+      "url": "https://backrooms.2haks.xyz",
+      "description": "A first-person horror maze with three levels: yellow rooms, a cold concrete warehouse and the flooded Pool Rooms. Every run is a new random layout, with flickering lights, a camcorder screen shader and a tall black stalker that only moves when you look away. Find the exit.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://backrooms.2haks.xyz/api/info",
+          "curl https://backrooms.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "backrooms info",
+          "backrooms leaderboard",
+          "backrooms validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "firechess",
+      "name": "Fire Chess",
+      "launch_date": "2026-11-30",
+      "url": "https://firechess.2haks.xyz",
+      "description": "Real chess against the computer: every rule including castling, en passant and promotion. Pick easy, medium or hard, checkmate it to win, and score bonus points for captured pieces and speed.",
+      "author": "Tripp",
+      "examples": {
+        "api": [
+          "curl https://firechess.2haks.xyz/api/info",
+          "curl https://firechess.2haks.xyz/api/leaderboard"
+        ],
+        "cli": [
+          "firechess info",
+          "firechess leaderboard",
+          "firechess validate"
+        ]
+      },
+      "status": "offline"
+    },
+    {
+      "slug": "arcade",
+      "name": "2haks Arcade",
+      "launch_date": "2026-12-06",
+      "url": "https://arcade.2haks.xyz",
+      "description": "77 quick browser games in one place: 2048, Minesweeper, Connect Four, Tetris-style Block Fall, Snake, Gomoku, Tower Defense, a Mario-style platformer and more. Best scores are saved on your device.",
+      "author": "Tripp",
+      "examples": {
+        "api": [],
+        "cli": []
+      },
+      "status": "offline"
     }
   ]
 }
