@@ -57,6 +57,43 @@
       <a href="https://projects.2haks.xyz">Every project, with API docs</a> ·
       <a href="https://github.com/dustinreeves/2haks.xyz">All the code on GitHub</a>
     </p>
+
+    <section id="works-in-progress" class="wip" aria-labelledby="wip-title">
+      <h2 id="wip-title" class="wip-title">Works in progress</h2>
+      <p class="wip-intro">
+        We're playtesting one new game right now. Type your email and we'll send you a
+        one-time code. You play it once, rate it, and you're done.
+      </p>
+
+      <form id="wip-email-form" class="wip-form" novalidate>
+        <label for="wip-email">Email</label>
+        <div class="wip-row">
+          <input id="wip-email" name="email" type="email" autocomplete="email"
+                 inputmode="email" maxlength="254" placeholder="you@example.com" required>
+          <button class="button" type="submit">Send code</button>
+        </div>
+      </form>
+
+      <form id="wip-code-form" class="wip-form" novalidate hidden>
+        <label for="wip-code">Code from your email</label>
+        <p id="wip-sent-to" class="wip-hint"></p>
+        <div class="wip-row">
+          <input id="wip-code" name="code" type="text" inputmode="numeric"
+                 autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"
+                 placeholder="123456" required>
+          <button class="button" type="submit">Unlock</button>
+        </div>
+        <button type="button" id="wip-change-email" class="wip-link">Use a different email</button>
+      </form>
+
+      <p id="wip-status" class="wip-status" role="status" aria-live="polite"></p>
+
+      <div id="wip-comments" class="wip-comments" hidden>
+        <h3>What playtesters said</h3>
+        <p id="wip-rating" class="wip-hint"></p>
+        <ul id="wip-comment-list" class="wip-comment-list"></ul>
+      </div>
+    </section>
   </footer>
 
   <script src="app.js"></script>

@@ -59,6 +59,14 @@ quiz.2haks.xyz {
 		reverse_proxy 127.0.0.1:8002
 	}
 
+	# Works in progress: email codes, play tickets and comments.
+	handle /api/wip/* {
+		request_body {
+			max_size 8KB
+		}
+		reverse_proxy 127.0.0.1:10201
+	}
+
 	handle {
 		root * /opt/apps/home/public
 		file_server

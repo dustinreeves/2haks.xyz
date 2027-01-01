@@ -1,0 +1,51 @@
+# Works in Progress: playtest gate at the bottom of https://2haks.xyz
+# Caddy runs on the host, so the API publishes on 127.0.0.1 only.
+# (Docker-published ports skip UFW, so never publish on 0.0.0.0.)
+
+name: wip
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [web-proxy]
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *hardening
+    build: ./api
+    image: wip-api:local
+    environment:
+      # Optional email settings live in .env (not in Git); compose reads that file for ${...}.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      WIP_DEV_MODE: ${WIP_DEV_MODE:-0}
+      WIP_DB: /var/lib/wip/wip.db
+      WIP_FILE: /data/wip.json
+    volumes:
+      # SQLite database (codes, tickets, reviews). Owned by uid 10001 on the host.
+      - ./data:/var/lib/wip
+      # wip.json and the rest of the repo, read-only.
+      - ./:/data:ro
+    tmpfs: [/tmp]
+    ports:
+      - "127.0.0.1:10201:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/wip/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  web-proxy:
+    external: true

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work in progress — 2haks</title>
+  <meta name="description" content="A one-time playtest of the 2haks work in progress.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23ff4f9a'/%3E%3Cpath d='M2 2h1v1H2zM5 2h1v1H5zM2 5h4v1H2z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <a class="back" href="https://2haks.xyz/#works-in-progress">← 2haks</a>
+      <span class="wip-badge">Work in progress</span>
+    </header>
+
+    <section id="loading" class="panel">
+      <p class="muted">Checking your ticket…</p>
+    </section>
+
+    <section id="locked" class="panel" hidden>
+      <h1>This one needs a code</h1>
+      <p id="locked-msg">Playtests are one-time only. Get your code at the bottom of 2haks.xyz.</p>
+      <a class="button" href="https://2haks.xyz/#works-in-progress">Get a code →</a>
+    </section>
+
+    <section id="game" hidden>
+      <header class="game-head">
+        <p id="game-version" class="version"></p>
+        <h1 id="game-name">Work in progress</h1>
+        <p id="game-tagline" class="tagline"></p>
+      </header>
+
+      <div class="hud" aria-live="off">
+        <div class="hud-box"><span class="hud-label">Score</span><strong id="score">0</strong></div>
+        <div class="hud-box"><span class="hud-label">Time</span><strong id="time">30</strong></div>
+      </div>
+
+      <div id="board" class="board" role="group" aria-label="Mole holes"></div>
+
+      <section id="start-panel" class="panel">
+        <p id="game-about"></p>
+        <ul id="game-notes" class="notes"></ul>
+        <button id="start-btn" class="button" type="button">Start the 30-second round</button>
+        <p class="muted small">One play only: when the round ends you rate it, and then you're done.</p>
+      </section>
+
+      <section id="rate-panel" class="panel" hidden>
+        <h2 id="final-score">Time!</h2>
+        <p>How was it? Rate this work in progress and tell us what to fix.</p>
+        <form id="rate-form" novalidate>
+          <fieldset class="stars">
+            <legend>Your rating</legend>
+            <div class="star-row" id="star-row">
+              <button type="button" class="star" data-rating="1" aria-label="1 star" aria-pressed="false">★</button>
+              <button type="button" class="star" data-rating="2" aria-label="2 stars" aria-pressed="false">★</button>
+              <button type="button" class="star" data-rating="3" aria-label="3 stars" aria-pressed="false">★</button>
+              <button type="button" class="star" data-rating="4" aria-label="4 stars" aria-pressed="false">★</button>
+              <button type="button" class="star" data-rating="5" aria-label="5 stars" aria-pressed="false">★</button>
+            </div>
+          </fieldset>
+          <label for="rate-name">Name (optional)</label>
+          <input id="rate-name" name="name" maxlength="30" autocomplete="name" placeholder="Playtester">
+          <label for="rate-comment">Comment (what should we fix?)</label>
+          <textarea id="rate-comment" name="comment" maxlength="400" rows="3" required
+                    placeholder="The moles are too fast and the bombs are rude."></textarea>
+          <button class="button" type="submit" id="rate-submit">Send my rating</button>
+        </form>
+      </section>
+
+      <section id="done-panel" class="panel" hidden>
+        <h2>You're done — thanks!</h2>
+        <p id="done-msg"></p>
+        <a class="button" href="https://2haks.xyz/#works-in-progress">See everyone's comments →</a>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>

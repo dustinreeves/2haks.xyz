@@ -50,4 +50,5 @@ Take the next free number, add a row here, and append (never replace) your block
 | 10001 | firechess | web (nginx) | firechess.2haks.xyz |
 | 10002 | firechess | api | firechess.2haks.xyz/api/* |
 | 10101 | arcade | web (nginx) | arcade.2haks.xyz |
+| 10201 | wip | api | 2haks.xyz/api/wip/* |
 | 49374 | opencode | opencode serve --service (host, user dustin) | opencode.2haks.xyz |

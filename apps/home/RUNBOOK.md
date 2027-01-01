@@ -8,6 +8,7 @@
 
 ```
 Browser ─► Caddy (host) ─┬─ /api/projects* ─► showcase-api 127.0.0.1:8002  (the app list)
+                         ├─ /api/wip/*      ─► wip-api 127.0.0.1:10201       (email codes, tickets, comments)
                          └─ everything else ─► static files in /opt/apps/home/public
 ```
 
@@ -15,6 +16,10 @@ Browser ─► Caddy (host) ─┬─ /api/projects* ─► showcase-api 127.0.0
 - The app cards come from the showcase API, so any app with a showcase card
   (`showcase add ...`) shows up here automatically. The `showcase` card itself is hidden.
 - If the API is down, the page shows a link to projects.2haks.xyz instead of cards.
+- "Works in progress" (bottom of the page): email -> one-time code -> `/wip/` (the
+  work-in-progress game) -> rate + comment -> done. `public/wip/` holds the game page;
+  the gate API, `wip.json` and the comments live in `/opt/apps/wip` (port 10201).
+  The `/wip/` game calls `/api/wip/*`; Caddy routes that prefix to the wip API.
 
 ## Changing the page
 
@@ -41,6 +46,8 @@ sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 ```bash
 curl -fsSI https://2haks.xyz/                 # 200
 curl -fsS https://2haks.xyz/api/projects      # JSON list of apps
+curl -fsS https://2haks.xyz/api/wip/health    # works in progress gate + email configured?
+curl -fsSI https://2haks.xyz/wip/             # 200 (game page; asks for a ticket)
 curl -sI https://www.2haks.xyz/ | grep -i location   # -> https://2haks.xyz/
 ```
 

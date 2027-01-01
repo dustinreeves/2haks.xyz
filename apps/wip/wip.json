@@ -1,0 +1,14 @@
+{
+  "slug": "mole-patrol",
+  "name": "Mole Patrol",
+  "version": "v0.1",
+  "author": "Tripp",
+  "status": "Work in progress",
+  "tagline": "Whack as many moles as you can in 30 seconds — and don't bonk the bombs.",
+  "about": "A tiny whack-a-mole game we're still building. It has one 30-second round, moles that pop up faster as the clock runs down, golden moles, and way too many bombs.",
+  "notes": [
+    "Only one 30-second round so far",
+    "No sound effects yet",
+    "Mole hats are on the to-do list"
+  ]
+}

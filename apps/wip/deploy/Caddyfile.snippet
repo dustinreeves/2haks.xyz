@@ -1,0 +1,13 @@
+# Add this handle inside the existing 2haks.xyz block (never rewrite the whole file):
+#   handle /api/wip/* {
+#       request_body {
+#           max_size 8KB
+#       }
+#       reverse_proxy 127.0.0.1:10201
+#   }
+#
+# Then: sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-$(date +%F-%H%M%S)
+#       sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# The game itself is static and lives in the homepage repo at public/wip/, so Caddy serves
+# it as https://2haks.xyz/wip/ with no extra block.
