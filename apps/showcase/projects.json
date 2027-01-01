@@ -425,6 +425,18 @@
         "cli": []
       },
       "status": "offline"
+    },
+    {
+      "slug": "maker",
+      "name": "2haks Game Maker",
+      "launch_date": "2026-12-31",
+      "url": "https://maker.2haks.xyz",
+      "description": "Make your own games by hand: draw a level, playtest it, save it, and download your game as one offline HTML file. The whole maker is a free download too — no AI, no accounts, no internet needed.",
+      "author": "Dustin",
+      "examples": {
+        "api": [],
+        "cli": []
+      }
     }
   ]
 }

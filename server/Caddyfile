@@ -393,3 +393,15 @@ opencode.2haks.xyz {
 		stream_close_delay 10m
 	}
 }
+
+maker.2haks.xyz {
+	encode zstd gzip
+	root * /opt/apps/maker/public
+	file_server
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		Cache-Control no-cache
+	}
+}

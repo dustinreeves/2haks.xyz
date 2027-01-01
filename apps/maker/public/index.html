@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2haks Game Maker — make your own games, no AI</title>
+  <meta name="description" content="A tiny free game maker you download from the web. Draw a level, play it, download your game. No AI, no accounts, no internet needed.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23ff4f9a'/%3E%3Cpath d='M2 2h1v1H2zM5 2h1v1H5zM2 5h4v1H2z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./maker.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div>
+        <p class="kicker">2haks presents</p>
+        <h1 class="logo">Game <span>Maker</span></h1>
+        <p class="tagline">Make your own games by hand. No AI, no accounts, no internet needed.</p>
+      </div>
+      <nav class="top-actions" aria-label="Links">
+        <a class="btn ghost" href="https://2haks.xyz/">← 2haks</a>
+        <a class="btn primary" href="https://maker.2haks.xyz/download/2haks-game-maker.html" download="2haks-game-maker.html">⬇ Download the app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="editor-section" aria-label="Game editor">
+      <div class="toolbar card">
+        <label class="title-field">Game name
+          <input id="game-title" type="text" maxlength="40" value="My First Game" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="toolbar-actions">
+          <button id="play-btn" class="btn primary" type="button">▶ Play</button>
+          <button id="export-btn" class="btn" type="button">⬇ Download game</button>
+          <button id="save-btn" class="btn" type="button">Save file</button>
+          <label class="btn file-btn">Load file
+            <input id="load-file" type="file" accept=".json,application/json" hidden>
+          </label>
+          <button id="new-btn" class="btn" type="button">New</button>
+          <button id="demo-btn" class="btn" type="button">Demo</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <aside class="side">
+          <div class="card">
+            <h2>Tools</h2>
+            <div id="palette" class="palette" role="toolbar" aria-label="Drawing tools"></div>
+            <p class="hint">Click or drag to draw. Right-click to erase.</p>
+          </div>
+
+          <div class="card">
+            <h2>Levels</h2>
+            <div id="level-tabs" class="level-tabs"></div>
+            <div class="level-actions">
+              <button id="add-level" class="btn small" type="button">+ Add level</button>
+              <button id="del-level" class="btn small" type="button">Delete level</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Feel</h2>
+            <label class="field">Theme
+              <select id="theme-select"></select>
+            </label>
+            <div class="field">Character colour
+              <div id="color-row" class="color-row"></div>
+            </div>
+            <label class="field"><span>Run speed <output id="speed-out"></output></span>
+              <input id="speed" type="range" min="150" max="340" step="10">
+            </label>
+            <label class="field"><span>Jump power <output id="jump-out"></output></span>
+              <input id="jump" type="range" min="380" max="700" step="10">
+            </label>
+            <label class="field"><span>Gravity <output id="gravity-out"></output></span>
+              <input id="gravity" type="range" min="900" max="2200" step="50">
+            </label>
+            <label class="field"><span>Enemy speed <output id="enemy-out"></output></span>
+              <input id="enemy" type="range" min="30" max="140" step="5">
+            </label>
+          </div>
+        </aside>
+
+        <div class="stage card">
+          <canvas id="editor-canvas" width="800" height="480" aria-label="Level editor. Use the tools to place the player, ground, coins, spikes, enemies and a flag."></canvas>
+          <p class="hint" id="editor-hint">Click or drag to draw. Right-click to erase. Click Play to test your game.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="playtest-section" class="playtest card" aria-label="Playtest" hidden>
+      <div class="playtest-head">
+        <h2>Playtest</h2>
+        <button id="stop-play-btn" class="btn" type="button">← Back to the editor</button>
+      </div>
+      <div id="playtest-root"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>
+      <strong>2haks Game Maker</strong> — everything runs right here in your browser.
+      Your levels never leave this computer. No AI is used to make games with it.
+    </p>
+    <p>
+      <a href="https://maker.2haks.xyz/download/2haks-game-maker.html" download="2haks-game-maker.html">Download the whole app</a>
+      as one HTML file and use it offline ·
+      <a href="https://2haks.xyz/">More from Dustin &amp; Tripp</a> ·
+      <a href="https://github.com/dustinreeves/2haks.xyz/tree/main/apps/maker">Code on GitHub</a>
+    </p>
+  </footer>
+</body>
+</html>
